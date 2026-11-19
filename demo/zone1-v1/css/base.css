@@ -1,0 +1,69 @@
+/* ========== 設計規範（從 Figma 初稿抽出，之後美術定稿再微調這裡就好） ========== */
+:root {
+  color-scheme: light;
+  --paper: #f4efe4;      /* 米白報紙底 */
+  --paper-2: #e9e2d2;
+  --ink: #1b1b1b;
+  --muted: #6d675c;
+  --rule: #1b1b1b;
+  --red: #c8161d;        /* 相信／重點字 */
+  --navy: #1f2b7b;       /* 不確定／引言框 */
+  --yellow: #e6b20c;     /* 標籤、強調底線 */
+  --green: #4b8a2b;      /* 轉傳 */
+  --serif: "Noto Serif TC", "Songti TC", serif;
+  --sans: "Noto Sans TC", "PingFang TC", sans-serif;
+  --shadow: 3px 3px 0 var(--ink);
+}
+
+* { box-sizing: border-box; }
+html { font-size: 16px; }
+html[data-mode="elder"] { font-size: 19px; }   /* 長者模式：整體放大 */
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  line-height: 1.7;
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: hidden;   /* 滑卡飛出畫面時不要讓整頁橫向捲動 */
+}
+img { max-width: 100%; display: block; }
+button { font: inherit; cursor: pointer; }
+
+.page { max-width: 480px; margin: 0 auto; padding: 0 16px 48px; }
+
+/* ---------- 報頭 ---------- */
+.masthead { padding: 20px 0 12px; border-bottom: 3px solid var(--rule); }
+.masthead__top { display: flex; justify-content: space-between; font-size: .7rem; letter-spacing: .12em; font-weight: 700; }
+.masthead__top .issue { color: var(--red); }
+.masthead__title { display: flex; align-items: flex-end; gap: 8px; margin-top: 6px; }
+.masthead__title h1 { font-family: var(--serif); font-weight: 900; font-size: 2.4rem; line-height: 1; margin: 0; }
+.masthead__title .station { background: var(--navy); color: #fff; font-family: var(--serif); font-weight: 900; font-size: 1.5rem; padding: 2px 10px; transform: rotate(-2deg); box-shadow: var(--shadow); }
+.masthead__sub { margin: 10px 0 0; font-size: .85rem; display: flex; align-items: center; gap: 8px; }
+.masthead__sub::before { content: ""; width: 22px; height: 6px; background: var(--red); transform: skew(-20deg); }
+
+.ticker { background: var(--ink); color: #fff; font-size: .7rem; font-weight: 700; white-space: nowrap; overflow: hidden; padding: 4px 0; margin: 0 -16px; }
+.ticker span { display: inline-block; padding-left: 100%; animation: ticker 18s linear infinite; }
+.ticker--red { background: var(--red); }
+@keyframes ticker { to { transform: translateX(-100%); } }
+
+/* ---------- 共用元件 ---------- */
+.tag { display: inline-block; background: var(--red); color: #fff; font-size: .72rem; font-weight: 700; padding: 1px 8px; }
+.tag--yellow { background: var(--yellow); color: var(--ink); }
+.tag--navy { background: var(--navy); }
+.stamp { display: inline-block; background: var(--navy); color: #fff; font-family: var(--serif); font-weight: 900; font-size: .8rem; padding: 4px 8px; transform: rotate(-8deg); box-shadow: var(--shadow); line-height: 1.3; }
+
+.btn { display: block; width: 100%; border: 2px solid var(--ink); background: var(--ink); color: #fff; font-weight: 700; padding: 12px; box-shadow: var(--shadow); transition: transform .08s; text-align: center; text-decoration: none; }
+.btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+.btn--ghost { background: transparent; color: var(--ink); }
+.btn + .btn { margin-top: 12px; }
+
+.note { font-size: .78rem; color: var(--muted); }
+.section-rule { border: 0; border-top: 2px solid var(--rule); margin: 28px 0 16px; }
+
+.view { animation: fadeIn .25s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ticker span, .view { animation: none; }
+}
