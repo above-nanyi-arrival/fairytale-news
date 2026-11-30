@@ -4,7 +4,38 @@
 
 媒體識讀互動體驗展的提案網站。觀眾以「見習查核員」的身分走進童話王國，先被聳動新聞騙一次，再親手造假、學會查證，最後在個人小報上看見自己的判斷。
 
-**網站：** https://above-nanyi-arrival.github.io/fairytale-news/
+**提案網站：** https://above-nanyi-arrival.github.io/fairytale-news/
+**互動 Demo：** https://above-nanyi-arrival.github.io/fairytale-news/demo/zone1-v2/zone1.html
+
+---
+
+## 互動 Demo
+
+快閃展觀眾端網站的開發版本，都放在 `demo/` 資料夾。目前是本機模式：紀錄存在各自的手機裡，全場比例與排行榜為模擬數據。
+
+### 最新版｜zone1-v2（2026.11.30）
+
+| 頁面 | 網址 | 建議裝置 |
+| --- | --- | --- |
+| 入口・查核員證 | [index.html](https://above-nanyi-arrival.github.io/fairytale-news/demo/zone1-v2/) | 手機 |
+| 第一區｜童話新聞牆 | [zone1.html](https://above-nanyi-arrival.github.io/fairytale-news/demo/zone1-v2/zone1.html) | 手機 |
+| 第二區｜標題工廠 | [zone2.html](https://above-nanyi-arrival.github.io/fairytale-news/demo/zone1-v2/zone2.html) | 手機 |
+| 舞台大螢幕｜動態排行榜 | [screen.html](https://above-nanyi-arrival.github.io/fairytale-news/demo/zone1-v2/screen.html) | 電腦・投影 |
+| 報告遙控器 | [control.html](https://above-nanyi-arrival.github.io/fairytale-news/demo/zone1-v2/control.html) | 手機 |
+
+- **第一區**：報紙頭版風格的故事牆。上下滑換下一則（沒興趣），左滑不轉傳、右滑轉傳，判斷後顯示全場轉傳比例，可點進完整報導。
+- **第二區**：選圖 → 風格與情緒 → 生成 → 預覽修改 → 發布。AI 尚未串接，先用模板產生標題與文案。
+- **大螢幕**：照美術設計的 1280×720 動態排行榜，熱度＝瀏覽＋轉傳×2，名次即時重新排序。
+- **報告同步**：遙控器切區時，大螢幕與觀眾手機會跟著跳轉（接上 Firebase 後才會跨裝置同步）。
+
+### 舊版本
+
+| 版本 | 內容 | 網址 |
+| --- | --- | --- |
+| zone2-v1（11.19） | 第一區左右滑卡片版＋第二區 UI 初版 | [開啟](https://above-nanyi-arrival.github.io/fairytale-news/demo/zone2-v1/) |
+| zone1-v1（11.19） | 第一區左右滑卡片初版 | [開啟](https://above-nanyi-arrival.github.io/fairytale-news/demo/zone1-v1/) |
+
+各版本的技術說明見資料夾內的 `README.md`。
 
 ---
 
