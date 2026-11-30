@@ -5,23 +5,23 @@
 媒體識讀互動體驗展的提案網站。觀眾以「見習查核員」的身分走進童話王國，先被聳動新聞騙一次，再親手造假、學會查證，最後在個人小報上看見自己的判斷。
 
 **提案網站：** https://above-nanyi-arrival.github.io/fairytale-news/
-**互動 Demo：** https://above-nanyi-arrival.github.io/fairytale-news/demo/zone1-v2/zone1.html
+**互動 Demo：** https://above-nanyi-arrival.github.io/fairytale-news/demo/v3/zone1.html
 
 ---
 
 ## 互動 Demo
 
-快閃展觀眾端網站的開發版本，都放在 `demo/` 資料夾。目前是本機模式：紀錄存在各自的手機裡，全場比例與排行榜為模擬數據。
+快閃展觀眾端網站的開發版本，依序放在 `demo/v1`、`demo/v2`、`demo/v3`⋯⋯，每次給組員看的版本就多一個資料夾。目前是本機模式：紀錄存在各自的手機裡，全場比例與排行榜為模擬數據。
 
-### 最新版｜zone1-v2（2026.11.30）
+### 最新版｜v3（2026.11.30）
 
 | 頁面 | 網址 | 建議裝置 |
 | --- | --- | --- |
-| 入口・查核員證 | [index.html](https://above-nanyi-arrival.github.io/fairytale-news/demo/zone1-v2/) | 手機 |
-| 第一區｜童話新聞牆 | [zone1.html](https://above-nanyi-arrival.github.io/fairytale-news/demo/zone1-v2/zone1.html) | 手機 |
-| 第二區｜標題工廠 | [zone2.html](https://above-nanyi-arrival.github.io/fairytale-news/demo/zone1-v2/zone2.html) | 手機 |
-| 舞台大螢幕｜動態排行榜 | [screen.html](https://above-nanyi-arrival.github.io/fairytale-news/demo/zone1-v2/screen.html) | 電腦・投影 |
-| 報告遙控器 | [control.html](https://above-nanyi-arrival.github.io/fairytale-news/demo/zone1-v2/control.html) | 手機 |
+| 入口・查核員證 | [index.html](https://above-nanyi-arrival.github.io/fairytale-news/demo/v3/) | 手機 |
+| 第一區｜童話新聞牆 | [zone1.html](https://above-nanyi-arrival.github.io/fairytale-news/demo/v3/zone1.html) | 手機 |
+| 第二區｜標題工廠 | [zone2.html](https://above-nanyi-arrival.github.io/fairytale-news/demo/v3/zone2.html) | 手機 |
+| 舞台大螢幕｜動態排行榜 | [screen.html](https://above-nanyi-arrival.github.io/fairytale-news/demo/v3/screen.html) | 電腦・投影 |
+| 報告遙控器 | [control.html](https://above-nanyi-arrival.github.io/fairytale-news/demo/v3/control.html) | 手機 |
 
 - **第一區**：報紙頭版風格的故事牆。上下滑換下一則（沒興趣），左滑不轉傳、右滑轉傳，判斷後顯示全場轉傳比例，可點進完整報導。
 - **第二區**：選圖 → 風格與情緒 → 生成 → 預覽修改 → 發布。AI 尚未串接，先用模板產生標題與文案。
@@ -32,8 +32,8 @@
 
 | 版本 | 內容 | 網址 |
 | --- | --- | --- |
-| zone2-v1（11.19） | 第一區左右滑卡片版＋第二區 UI 初版 | [開啟](https://above-nanyi-arrival.github.io/fairytale-news/demo/zone2-v1/) |
-| zone1-v1（11.19） | 第一區左右滑卡片初版 | [開啟](https://above-nanyi-arrival.github.io/fairytale-news/demo/zone1-v1/) |
+| v2（11.19） | 第一區左右滑卡片版＋第二區 UI 初版 | [開啟](https://above-nanyi-arrival.github.io/fairytale-news/demo/v2/) |
+| v1（11.19） | 第一區左右滑卡片初版 | [開啟](https://above-nanyi-arrival.github.io/fairytale-news/demo/v1/) |
 
 各版本的技術說明見資料夾內的 `README.md`。
 
