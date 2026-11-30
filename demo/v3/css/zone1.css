@@ -42,8 +42,9 @@
 .card__stamp--share { left: 18px; color: var(--green); transform: rotate(-14deg); }
 .card__stamp--skip { right: 18px; color: var(--muted); transform: rotate(14deg); }
 
-.illus { position: relative; height: 230px; background: var(--bg, var(--paper-2)); overflow: hidden; display: grid; place-items: end center; margin-bottom: 12px; }
-.illus img { height: 100%; width: auto; max-width: 100%; object-fit: contain; pointer-events: none; }
+.illus { position: relative; height: 230px; display: grid; place-items: end center; margin-bottom: 12px; }
+.illus::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 62%; border: 2px solid var(--ink); }
+.illus img { position: relative; height: 100%; width: auto; max-width: 100%; object-fit: contain; pointer-events: none; filter: drop-shadow(6px 10px 0 rgba(27,27,27,.18)); }
 
 .headline { font-family: var(--serif); font-weight: 900; font-size: 1.85rem; line-height: 1.2; margin: 10px 0 8px; text-wrap: balance; }
 .headline em { font-style: normal; color: var(--red); font-size: 1.25em; }
@@ -60,8 +61,8 @@
 /* ---------- 判斷後：下滑閱讀 ---------- */
 .decided { position: relative; margin-top: 14px; padding: 14px; border: 2px solid var(--ink); background: #fffdf7; }
 .decided--fresh { animation: drop .4s cubic-bezier(.2,1.4,.4,1); }
-.decided__art { height: 140px; background: var(--bg); display: grid; place-items: end center; margin-bottom: 10px; overflow: hidden; }
-.decided__art img { height: 100%; width: auto; object-fit: contain; }
+.decided__art { height: 150px; display: grid; place-items: end center; margin: -40px 0 10px; }
+.decided__art img { height: 100%; width: auto; object-fit: contain; filter: drop-shadow(6px 10px 0 rgba(27,27,27,.18)); }
 @keyframes drop { from { transform: scale(.94); opacity: 0; } }
 .decided__stamp { position: absolute; z-index: 2; right: 10px; top: -14px; font-family: var(--serif); font-weight: 900; font-size: 1.1rem; padding: 0 10px;
   border: 3px solid currentColor; background: var(--paper); transform: rotate(8deg); }
@@ -137,10 +138,14 @@ body.immersive .masthead { display: none; }
 .story__no { background: var(--yellow); font-family: var(--serif); font-weight: 900; font-size: 1.4rem; line-height: 1; padding: 4px 8px 5px; transform: rotate(-3deg); box-shadow: var(--shadow); text-align: center; }
 .story__no small { display: block; font-size: .5rem; letter-spacing: .12em; }
 
-.story__art { position: relative; flex: 1 1 auto; min-height: 120px; background: var(--bg); border: 2px solid var(--ink); box-shadow: 5px 5px 0 var(--ink);
-  display: flex; align-items: flex-end; justify-content: center; overflow: hidden; }
-.story__art img { max-height: 96%; max-width: 100%; width: auto; object-fit: contain; filter: drop-shadow(0 10px 14px rgba(0,0,0,.25)); }
-.story__art .stamp { position: absolute; right: 10px; top: 10px; font-size: .72rem; }
+/* 插畫沒有底色：線框高度跟著插畫（約 2/3），插畫的頭衝出框外，像從 2D 報紙跳出來 */
+.story__art { position: relative; flex: 1 1 auto; min-height: 120px; container-type: size; display: flex; align-items: center; }
+.story__pop { position: relative; width: 100%; display: flex; justify-content: center; padding-top: 2px; }
+.story__pop::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 64%;
+  border: 2px solid var(--ink); background: repeating-linear-gradient(0deg, transparent 0 11px, rgba(27,27,27,.06) 11px 12px); }
+.story__pop img { position: relative; z-index: 1; max-height: calc(100cqh - 4px); max-width: 100%; width: auto; object-fit: contain; margin-bottom: 2px;
+  filter: drop-shadow(6px 10px 0 rgba(27,27,27,.18)) drop-shadow(0 14px 16px rgba(0,0,0,.18)); }
+.story__art .stamp { position: absolute; z-index: 2; right: 8px; bottom: 54%; font-size: .72rem; }
 
 .story__head { font-family: var(--serif); font-weight: 900; font-size: 1.75rem; line-height: 1.22; margin: 16px 0 6px; flex: none; text-wrap: balance; }
 .story__head em { font-style: normal; color: var(--red); font-size: 1.2em; }
@@ -151,7 +156,7 @@ body.immersive .masthead { display: none; }
 .mini-btn--skip { background: var(--paper); color: var(--ink); }
 .mini-btn--share { background: var(--green); color: #fff; }
 .mini-btn:active { transform: translate(2px, 2px); box-shadow: none; }
-.story .card__stamp { top: auto; bottom: 18px; font-size: 1.7rem; }
+.story .card__stamp { top: auto; bottom: 18px; font-size: 1.7rem; z-index: 3; }
 .result { width: 100%; animation: fadeIn .3s ease; }
 .result__bar { height: 10px; background: var(--muted); border: 1.5px solid var(--ink); position: relative; }
 .result__bar i { position: absolute; inset: 0 auto 0 0; background: var(--green); }

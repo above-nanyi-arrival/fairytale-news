@@ -44,11 +44,13 @@ function storyCardHTML(n, choice) {
         <span class="story__no"><small>TOP</small>${pad(n.no)}</span>
         <span class="tag">${esc(n.desk)}</span>
       </div>
-      <div class="story__art" style="--bg:${n.bg}">
-        <img src="${n.image}" alt="" draggable="false" loading="${n.no <= 2 ? 'eager' : 'lazy'}">
-        <span class="stamp">${esc(n.desk.replace('版', ''))}<br>獨家直擊</span>
-        <span class="card__stamp card__stamp--skip" style="opacity:${choice === 'skip' ? 1 : 0}" aria-hidden="true">不轉傳</span>
+      <div class="story__art">
+        <div class="story__pop">
+          <img src="${n.image}" alt="" draggable="false" loading="${n.no <= 2 ? 'eager' : 'lazy'}">
+          <span class="stamp">${esc(n.desk.replace('版', ''))}<br>獨家直擊</span>
+          <span class="card__stamp card__stamp--skip" style="opacity:${choice === 'skip' ? 1 : 0}" aria-hidden="true">不轉傳</span>
         <span class="card__stamp card__stamp--share" style="opacity:${choice === 'share' ? 1 : 0}" aria-hidden="true">轉傳</span>
+        </div>
       </div>
       <h2 class="story__head">${headlineHTML(n)}</h2>
       <span class="lead">${esc(n.lead)}</span>

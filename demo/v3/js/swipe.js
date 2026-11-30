@@ -1,6 +1,7 @@
 // 左右滑卡：方向鎖定＋阻尼＋猶豫偵測。
-// attachSwipe(card, { onDecide(dir, meta) })，dir = 'left' | 'right'。
-// 回傳 { fling(dir) }，讓按鈕或鍵盤也能觸發同樣的飛出動畫。
+// attachSwipe(card, { onDecide(dir, meta), flyOut })，dir = 'left' | 'right'。
+//   flyOut: true（預設）卡片飛出畫面；false 卡片彈回原位、印章留著（故事牆用）。
+// 回傳 { fling(dir) }，讓按鈕或鍵盤也能觸發同樣的動畫。
 
 const LOCK_DIST = 10;      // 手指移動超過 10px 才判斷方向
 const LOCK_RATIO = 1.5;    // 水平位移要大於垂直的 1.5 倍才算左右滑，否則交給瀏覽器捲動
@@ -9,7 +10,7 @@ const COMMIT = 0.3;        // 拖超過卡片寬度 30% 才算數
 const FLICK_V = 0.6;       // 或甩的速度超過 0.6 px/ms
 const ABORT_DIST = 40;     // 拖超過 40px 又放回去，算一次猶豫
 
-export function attachSwipe(card, { onDecide, onMove = () => {} }) {
+export function attachSwipe(card, { onDecide, onMove = () => {}, flyOut = true }) {
   let active = false, lock = null, sx = 0, sy = 0, dx = 0;
   let lastX = 0, lastT = 0, vx = 0, side = 0, done = false;
   const meta = { aborts: 0, reversals: 0 };
@@ -27,6 +28,13 @@ export function attachSwipe(card, { onDecide, onMove = () => {} }) {
     if (done) return;
     done = true;
     const sign = dir === 'right' ? 1 : -1;
+    if (!flyOut) {   // 甩到一側再彈回來，印章保持全亮
+      card.style.transition = 'transform .18s ease-out';
+      card.style.transform = `translateX(${sign * width() * 0.35}px) rotate(${sign * 6}deg)`;
+      onMove(sign);
+      setTimeout(() => { render(0, true); onMove(sign); onDecide(dir, { ...meta, method }); }, 180);
+      return;
+    }
     onMove(sign);
     card.style.transition = 'transform .35s ease-in, opacity .35s ease-in';
     card.style.transform = `translateX(${sign * width() * 1.4}px) rotate(${sign * 28}deg)`;

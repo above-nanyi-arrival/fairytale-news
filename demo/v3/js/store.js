@@ -57,11 +57,12 @@ export function getVisitor() {
   if (!v) v = newVisitor('V-' + randomCode(6));
   if (!v.zone2) v.zone2 = { gens: 0, work: null };   // 之前只玩過第一區的舊紀錄，補上第二區欄位
   if (!v.zone1.views) v.zone1.views = {};            // 舊紀錄補上瀏覽紀錄
+  if (!v.zone1.passed) v.zone1.passed = {};
   LS.set('fk_visitor', v);
   return v;
 }
 function newVisitor(id) {
-  return { id, mode: 'standard', createdAt: Date.now(), zone1: { choices: {}, views: {}, firstShared: null }, zone2: { gens: 0, work: null } };
+  return { id, mode: 'standard', createdAt: Date.now(), zone1: { choices: {}, views: {}, passed: {}, firstShared: null }, zone2: { gens: 0, work: null } };
 }
 function saveLocal(v) { LS.set('fk_visitor', v); }
 
@@ -92,6 +93,17 @@ export async function recordView(newsId) {
   saveLocal(v);
   const fb = await firebase();
   if (fb) await fb.fs.setDoc(fb.fs.doc(fb.db, 'stats', `zone1-${newsId}`), { views: fb.fs.increment(1) }, { merge: true });
+}
+
+/* ---------- 第一區：沒興趣直接滑過 ---------- */
+// 看了標題（瀏覽過）但沒判斷就往上滑走，記下停留了多久。只記第一次。
+export async function recordPass(newsId, ms) {
+  const v = getVisitor();
+  if (v.zone1.passed[newsId] || v.zone1.choices[newsId]) return;
+  v.zone1.passed[newsId] = ms;
+  saveLocal(v);
+  const fb = await firebase();
+  if (fb) await fb.fs.setDoc(fb.fs.doc(fb.db, 'visitors', v.id), { zone1: { passed: { [newsId]: ms } } }, { merge: true });
 }
 
 /* ---------- 第一區：記錄判斷 ---------- */
