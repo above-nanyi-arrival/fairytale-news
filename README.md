@@ -5,6 +5,7 @@
 媒體識讀互動體驗展的提案網站。觀眾以「見習查核員」的身分走進童話王國，先被聳動新聞騙一次，再親手造假、學會查證，最後在個人小報上看見自己的判斷。
 
 **提案網站：** https://above-nanyi-arrival.github.io/fairytale-news/
+
 **互動 Demo：** https://above-nanyi-arrival.github.io/fairytale-news/demo/zone1-v2/zone1.html
 
 ---
