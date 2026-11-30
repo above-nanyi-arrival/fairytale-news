@@ -90,6 +90,24 @@
   .steps p { font-size: 14px; }
 
 
+  /* ---------- 第二區：王國新聞牆（觀眾生成的頭條） ---------- */
+  .wall { position: absolute; left: 24px; right: 24px; top: 104px; bottom: 40px; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(2, 1fr); gap: 16px; }
+  .work { position: relative; background: #fffdf7; border: 2px solid var(--ink); display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
+  .work.is-new { animation: workIn .7s cubic-bezier(.2,1.3,.4,1); box-shadow: 5px 5px 0 var(--red); }
+  .work__img { flex: 1 1 auto; min-height: 0; display: flex; justify-content: center; align-items: flex-end; border-bottom: 2px solid var(--ink); padding: 6px 6px 0;
+    background: repeating-linear-gradient(0deg, transparent 0 11px, rgba(27,27,27,.05) 11px 12px); }
+  .work__img img { max-height: 100%; max-width: 100%; object-fit: contain; filter: drop-shadow(3px 5px 0 rgba(27,27,27,.15)); }
+  .work__img--photo { align-items: center; color: var(--muted); font-weight: 700; font-size: 14px; background: var(--paper-2); }
+  .work__body { flex: none; padding: 8px 10px 10px; }
+  .work__ai { display: inline-block; background: var(--red); color: #fff; font-size: 10px; font-weight: 900; padding: 0 6px; }
+  .work__title { font-family: var(--serif); font-weight: 900; font-size: 17px; line-height: 1.32; margin: 5px 0 4px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .work__meta { font-size: 11px; color: var(--muted); font-weight: 700; display: flex; justify-content: space-between; }
+  .work__new { position: absolute; right: 8px; top: 8px; background: var(--yellow); font-weight: 900; font-size: 12px; padding: 1px 8px; transform: rotate(4deg); box-shadow: 2px 2px 0 var(--ink); }
+  .wall-empty { grid-column: 1 / -1; grid-row: 1 / -1; display: grid; place-items: center; text-align: center; }
+  .wall-empty h2 { font-family: var(--serif); font-weight: 900; font-size: 48px; margin: 0 0 10px; }
+  .wall-empty p { font-size: 18px; color: var(--muted); margin: 0; }
+  @keyframes workIn { from { transform: scale(.7) rotate(-4deg); opacity: 0; } }
+
   @keyframes blink { 50% { opacity: .2; } }
   @keyframes pop { 40% { transform: scale(1.6); } }
   @keyframes bump { 40% { transform: scale(1.4); } }
@@ -110,13 +128,13 @@
   <main id="main"></main>
   <footer class="ft">
     <span>童話王國新聞社｜特別號 001<span id="demoTag" hidden>　・本機模式：模擬人流</span></span>
-    <span>熱度＝瀏覽＋轉傳×2　重新排序 <b id="reorders">0</b> 次</span>
+    <span id="ftCenter">熱度＝瀏覽＋轉傳×2　重新排序 <b id="reorders">0</b> 次</span>
     <span class="live">LIVE FROM THE KINGDOM</span>
   </footer>
 </div>
 
 <script type="module">
-  import { watchLive, setLive, watchZone1Stats, isOnline } from './js/store.js';
+  import { watchLive, setLive, watchZone1Stats, watchWorks, isOnline } from './js/store.js';
 
   /* 等比縮放 1280×720 畫布 */
   const frame = document.getElementById('frame');
@@ -206,6 +224,37 @@
     });
   }
 
+  /* ---------- 第二區：王國新聞牆 ---------- */
+  const STYLE_IDS = new Set(NEWS.map(n => n.id));
+  const ago = t => { if (!t) return '剛剛'; const m = Math.round((Date.now() - t) / 60000); return m < 1 ? '剛剛' : m < 60 ? `${m} 分鐘前` : `${Math.round(m / 60)} 小時前`; };
+  function showWorks() {
+    main.innerHTML = `<div class="wall" id="wall"></div>`;
+    const seen = new Set();
+    let first = true;
+    stopStats = watchWorks(8, (works, total) => {
+      document.getElementById('ftCenter').innerHTML = `王國新聞牆　已發布 <b>${total}</b> 則頭條`;
+      const wall = document.getElementById('wall');
+      if (!works.length) {
+        wall.innerHTML = `<div class="wall-empty"><div><h2>等待第一則頭條⋯</h2><p>到第二區「標題工廠」做一則新聞，發布後就會出現在這裡</p></div></div>`;
+        return;
+      }
+      wall.style.gridTemplateRows = works.length <= 4 ? '1fr' : '';   // 作品少時一排就好，卡片比較大
+      wall.innerHTML = works.map(w => {
+        const key = w.id || w.visitorId || w.title;
+        const isNew = !first && !seen.has(key);
+        const img = w.imageType !== 'upload' && STYLE_IDS.has(w.sceneId)
+          ? `<div class="work__img"><img src="images/stories/${w.sceneId}.webp" alt=""></div>`
+          : `<div class="work__img work__img--photo">觀眾照片</div>`;
+        return `<article class="work ${isNew ? 'is-new' : ''}">${img}${isNew ? '<span class="work__new">NEW</span>' : ''}
+          <div class="work__body"><span class="work__ai">AI 模擬新聞｜非真實報導</span>
+            <h3 class="work__title">${esc(w.title)}</h3>
+            <div class="work__meta"><span>${esc(w.style)}・${esc(w.emotion)}</span><span>${ago(w.t)}</span></div></div></article>`;
+      }).join('');
+      works.forEach(w => seen.add(w.id || w.visitorId || w.title));
+      first = false;
+    });
+  }
+
   /* ---------- 其他區 ---------- */
   function showPanel(z) {
     const info = ZONES[z];
@@ -221,17 +270,24 @@
     if (z === zone) return;
     zone = z;
     stopStats?.(); stopStats = null;
-    document.getElementById('hotLabel').hidden = z !== 1;
-    z === 1 ? showBoard() : showPanel(z);
+    const hot = document.getElementById('hotLabel');
+    hot.hidden = z > 2;
+    hot.textContent = z === 1 ? '即時熱門童話 TOP 12' : '王國新聞牆 LIVE';
+    document.getElementById('ftCenter').innerHTML = z === 1 ? '熱度＝瀏覽＋轉傳×2　重新排序 <b id="reorders">0</b> 次' : '';
+    reorders = 0;
+    z === 1 ? showBoard() : z === 2 ? showWorks() : showPanel(z);
   }
 
-  watchLive(l => show(l.zone || 1));
+  // 網址加 ?zone=2 可以固定顯示某一區（例如另一台螢幕專門放新聞牆），不跟遙控器跳
+  const pinned = Number(new URLSearchParams(location.search).get('zone')) || 0;
+  if (pinned) show(pinned); else watchLive(l => show(l.zone || 1));
 
-  // 用筆電報告時，按鍵盤 1–4 或左右鍵切區（會同步到所有人）
+  // 用筆電報告時，按鍵盤 1–4 或左右鍵切區：這台螢幕立刻切換，並同步給遙控器與觀眾（需有報告者權限）
+  const go = z => { show(z); if (!pinned) setLive({ zone: z }); };
   addEventListener('keydown', e => {
-    if (/^[1-4]$/.test(e.key)) setLive({ zone: Number(e.key) });
-    if (e.key === 'ArrowRight' || e.key === 'PageDown') setLive({ zone: Math.min(4, zone + 1) });
-    if (e.key === 'ArrowLeft' || e.key === 'PageUp') setLive({ zone: Math.max(1, zone - 1) });
+    if (/^[1-4]$/.test(e.key)) go(Number(e.key));
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') go(Math.min(4, zone + 1));
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') go(Math.max(1, zone - 1));
   });
 </script>
 </body>

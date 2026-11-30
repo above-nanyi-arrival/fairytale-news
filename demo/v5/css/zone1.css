@@ -42,9 +42,9 @@
 .card__stamp--share { left: 18px; color: var(--green); transform: rotate(-14deg); }
 .card__stamp--skip { right: 18px; color: var(--muted); transform: rotate(14deg); }
 
-.illus { position: relative; height: 230px; display: flex; justify-content: center; align-items: flex-end; margin-bottom: 12px; }
+.illus { position: relative; height: min(72vw, 300px); display: flex; justify-content: center; align-items: flex-end; margin-bottom: 12px; }
 .illus::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 62%; border: 2px solid var(--ink); }
-.illus img { position: relative; height: 230px; max-height: 230px; width: auto; max-width: 100%; object-fit: contain; pointer-events: none; filter: drop-shadow(6px 10px 0 rgba(27,27,27,.18)); }
+.illus img { position: relative; height: min(72vw, 300px); max-height: min(72vw, 300px); width: auto; max-width: 100%; object-fit: contain; pointer-events: none; filter: drop-shadow(6px 10px 0 rgba(27,27,27,.18)); }
 
 .headline { font-family: var(--serif); font-weight: 900; font-size: 1.85rem; line-height: 1.2; margin: 10px 0 8px; text-wrap: balance; }
 .headline em { font-style: normal; color: var(--red); font-size: 1.25em; }
@@ -61,9 +61,9 @@
 /* ---------- 判斷後：下滑閱讀 ---------- */
 .decided { position: relative; margin-top: 14px; padding: 14px; border: 2px solid var(--ink); background: #fffdf7; }
 .decided--fresh { animation: drop .4s cubic-bezier(.2,1.4,.4,1); }
-.decided__art { position: relative; height: 160px; display: flex; justify-content: center; align-items: flex-end; margin: -6px 0 12px; }
+.decided__art { position: relative; height: min(72vw, 300px); display: flex; justify-content: center; align-items: flex-end; margin: -6px 0 12px; }
 .decided__art::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 62%; border: 2px solid var(--ink); }
-.decided__art img { position: relative; height: 160px; max-height: 160px; width: auto; max-width: 100%; object-fit: contain; filter: drop-shadow(6px 10px 0 rgba(27,27,27,.18)); }
+.decided__art img { position: relative; height: min(72vw, 300px); max-height: min(72vw, 300px); width: auto; max-width: 100%; object-fit: contain; filter: drop-shadow(6px 10px 0 rgba(27,27,27,.18)); }
 @keyframes drop { from { transform: scale(.94); opacity: 0; } }
 .decided__stamp { position: absolute; z-index: 2; right: 10px; top: -14px; font-family: var(--serif); font-weight: 900; font-size: 1.1rem; padding: 0 10px;
   border: 3px solid currentColor; background: var(--paper); transform: rotate(8deg); }

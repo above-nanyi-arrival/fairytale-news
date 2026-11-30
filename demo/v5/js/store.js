@@ -10,6 +10,11 @@ export const CHOICES = {
 };
 
 /* ---------- localStorage（包 try/catch，無痕模式也不會壞） ---------- */
+// 每個資料庫、每個 demo 版本各自記錄：v1–v5 都在同一個網址底下，瀏覽器記錄是共用的，
+// 不分開的話，玩過舊版（本機模式）的手機到新版會被當成「已參與／已判斷」而不被計算。
+const NS = `${FIREBASE_CONFIG.projectId || 'local'}:${location.pathname.replace(/[^/]*$/, '')}`;
+const KEY_VISITOR = `fk_visitor:${NS}`;
+const KEY_LIVE = `fk_live:${NS}`;
 const LS = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* ignore */ } }
@@ -53,7 +58,7 @@ function randomCode(n) {
 
 export function getVisitor() {
   const card = new URLSearchParams(location.search).get('card');
-  let v = LS.get('fk_visitor', null);
+  let v = LS.get(KEY_VISITOR, null);
   if (v && v.zone1 && !('firstShared' in v.zone1)) v = null;   // 舊版資料格式（三選項）直接重建
   if (card) {
     const id = 'C-' + card.toUpperCase().replace(/[^A-Z0-9]/g, '');
@@ -63,13 +68,13 @@ export function getVisitor() {
   if (!v.zone2) v.zone2 = { gens: 0, work: null };   // 之前只玩過第一區的舊紀錄，補上第二區欄位
   if (!v.zone1.views) v.zone1.views = {};            // 舊紀錄補上瀏覽紀錄
   if (!v.zone1.passed) v.zone1.passed = {};
-  LS.set('fk_visitor', v);
+  LS.set(KEY_VISITOR, v);
   return v;
 }
 function newVisitor(id) {
   return { id, mode: 'standard', createdAt: Date.now(), zone1: { choices: {}, views: {}, passed: {}, firstShared: null }, zone2: { gens: 0, work: null } };
 }
-function saveLocal(v) { LS.set('fk_visitor', v); }
+function saveLocal(v) { LS.set(KEY_VISITOR, v); }
 
 export async function setMode(mode) {
   const v = getVisitor(); v.mode = mode; saveLocal(v);
@@ -155,7 +160,7 @@ export async function publishWork(work) {
   const record = { ...work, publishedAt: Date.now() };
   v.zone2.work = record;
   try { saveLocal(v); } catch { /* 圖片太大存不進 localStorage 時，至少不要讓流程壞掉 */ }
-  if (!LS.get('fk_visitor', null)?.zone2?.work) {   // 存不下就拿掉圖片再存一次
+  if (!LS.get(KEY_VISITOR, null)?.zone2?.work) {   // 存不下就拿掉圖片再存一次
     v.zone2.work = { ...record, image: null }; saveLocal(v);
   }
 
@@ -170,6 +175,34 @@ export async function publishWork(work) {
     ]);
   }
   return record;
+}
+
+/* ---------- 第二區：大螢幕的頭條牆 ---------- */
+// 持續收到最新發布的作品（新的在前）。cb(works, total)。回傳取消監聽的函式。
+// 目前還沒有審核頁，所以先顯示全部作品；審核做好後改成只顯示 status === 'approved'。
+export function watchWorks(limit, cb) {
+  let stop = () => {};
+  firebase().then(fb => {
+    if (fb) {
+      const { fs, db } = fb;
+      stop = fs.onSnapshot(fs.collection(db, 'works'), snap => {
+        const all = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+          .map(w => ({ ...w, t: w.publishedAt?.toMillis?.() ?? 0 }))
+          .sort((a, b) => b.t - a.t);
+        cb(all.slice(0, limit), all.length);
+      }, err => console.warn('[store] 無法讀取作品', err));
+    } else {
+      const mine = getVisitor().zone2.work;
+      const samples = [
+        { sceneId: 'little-red', title: '突發！森林深處驚見神秘身影，目擊者直呼：完全不敢相信！', style: '突發快訊', emotion: '震驚' },
+        { sceneId: 'cinderella', title: '獨家揭露！午夜舞會驚現神秘女子，背後藏著什麼秘密？', style: '獨家揭露', emotion: '好奇' },
+        { sceneId: 'duckling', title: '驚人發現！池塘驚現身分成謎的大鳥，網友笑翻：太有梗了', style: '驚人發現', emotion: '歡樂' }
+      ];
+      const list = mine ? [{ ...mine, visitorId: getVisitor().id }, ...samples] : samples;
+      cb(list.slice(0, limit), list.length);
+    }
+  });
+  return () => stop();
 }
 
 /* ---------- 第一區：全場數據 ---------- */
@@ -248,7 +281,7 @@ export function watchLive(cb) {
         snap => cb({ ...LIVE_DEFAULT, ...(snap.exists() ? snap.data() : {}) }),
         err => console.warn('[store] 無法讀取同步狀態', err));
     } else {
-      cb(LS.get('fk_live', LIVE_DEFAULT));
+      cb(LS.get(KEY_LIVE, LIVE_DEFAULT));
       const onMsg = e => { if (e.data?.type === 'live') cb(e.data.live); };
       localChannel?.addEventListener('message', onMsg);
       localListeners.add(cb);   // BroadcastChannel 不會傳回給自己這一頁，所以本頁另外通知
@@ -263,8 +296,8 @@ export async function setLive(patch) {
   if (fb) {
     await fb.fs.setDoc(fb.fs.doc(fb.db, 'control', 'live'), { ...patch, updatedAt: fb.fs.serverTimestamp() }, { merge: true });
   } else {
-    const live = { ...LS.get('fk_live', LIVE_DEFAULT), ...patch };
-    LS.set('fk_live', live);
+    const live = { ...LS.get(KEY_LIVE, LIVE_DEFAULT), ...patch };
+    LS.set(KEY_LIVE, live);
     localChannel?.postMessage({ type: 'live', live });
     localListeners.forEach(cb => cb(live));
   }
