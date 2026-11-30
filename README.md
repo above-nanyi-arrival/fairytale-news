@@ -6,7 +6,7 @@
 
 **提案網站：** https://above-nanyi-arrival.github.io/fairytale-news/
 
-**互動 Demo：** https://above-nanyi-arrival.github.io/fairytale-news/demo/v3/zone1.html
+**互動 Demo：** https://above-nanyi-arrival.github.io/fairytale-news/demo/v3/index.html
 
 ---
 
