@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>童話王國新聞台</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/base.css">
+<style>
+  .hero { padding: 28px 0 8px; }
+  .hero__q { font-family: var(--serif); font-weight: 900; font-size: 1.9rem; line-height: 1.3; margin: 0; }
+  .hero__q em { font-style: normal; color: var(--red); }
+  .hero p { margin: 12px 0 0; }
+
+  .badge { margin: 24px 0; border: 2px solid var(--ink); background: #fff; box-shadow: 5px 5px 0 var(--ink); padding: 16px; position: relative; }
+  .badge__label { font-size: .72rem; letter-spacing: .15em; font-weight: 700; color: var(--muted); }
+  .badge__title { font-family: var(--serif); font-weight: 900; font-size: 1.3rem; margin: 2px 0 10px; }
+  .badge__id { font-family: ui-monospace, Menlo, monospace; font-size: 1.6rem; font-weight: 700; letter-spacing: .08em; }
+  .badge .stamp { position: absolute; right: 12px; top: 14px; }
+
+  .modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 8px 0 24px; }
+  .modes button { border: 2px solid var(--ink); background: transparent; padding: 10px 4px; font-weight: 700; }
+  .modes button[aria-pressed="true"] { background: var(--yellow); box-shadow: var(--shadow); }
+  .modes small { display: block; font-weight: 400; font-size: .7rem; color: var(--muted); }
+
+  .steps { counter-reset: s; list-style: none; padding: 0; margin: 0 0 28px; }
+  .steps li { counter-increment: s; display: flex; gap: 10px; padding: 8px 0; border-bottom: 1px dashed #b9b2a3; font-size: .92rem; }
+  .steps li::before { content: counter(s, decimal-leading-zero); font-family: var(--serif); font-weight: 900; color: var(--red); }
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="masthead">
+    <div class="masthead__top"><span>FAIRY TALE NEWS</span><span class="issue">ISSUE 001</span></div>
+    <div class="masthead__title"><h1>童話王國</h1><span class="station">新聞台</span></div>
+    <p class="masthead__sub">你所相信的，真的是事實嗎？</p>
+  </header>
+  <div class="ticker"><span>速報 TOP 12 ／ 森林速報 ／ 真相正在移動 ／ 討論度排名 TOP 12 ／ 你相信多少？</span></div>
+
+  <section class="hero">
+    <h2 class="hero__q">歡迎成為<br><em>見習查核員</em>。</h2>
+    <p>童話王國最近新聞滿天飛。走完四區，看看你會先相信哪一則、自己做的新聞能騙到多少人，又能不能查出真相。</p>
+  </section>
+
+  <section class="badge" aria-label="查核員證">
+    <div class="badge__label">FACT-CHECKER ID</div>
+    <div class="badge__title">見習查核員證</div>
+    <div class="badge__id" id="vid">——</div>
+    <div class="note">匿名代號，不需要姓名或電話</div>
+    <span class="stamp">見習中</span>
+  </section>
+
+  <div class="note">選擇你的體驗模式</div>
+  <div class="modes" role="group" aria-label="體驗模式">
+    <button data-mode="standard">標準<small>一般觀眾</small></button>
+    <button data-mode="family">親子<small>題目較簡單</small></button>
+    <button data-mode="elder">長者<small>字放大</small></button>
+  </div>
+
+  <ol class="steps">
+    <li>童話新聞牆：左滑不轉傳、右滑轉傳</li>
+    <li>標題工廠：親手做一則新聞</li>
+    <li>查核實驗室：跟著證據查下去</li>
+    <li>王國回顧：印出你的小報</li>
+  </ol>
+
+  <a href="zone1.html" class="btn" style="text-align:center;text-decoration:none">開始體驗 →</a>
+</main>
+
+<script type="module">
+  import { getVisitor, setMode, applyMode } from './js/store.js';
+  const v = getVisitor();
+  applyMode();
+  document.getElementById('vid').textContent = v.id;
+  const btns = document.querySelectorAll('.modes button');
+  const sync = m => btns.forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === m));
+  sync(v.mode);
+  btns.forEach(b => b.addEventListener('click', () => { setMode(b.dataset.mode); sync(b.dataset.mode); }));
+</script>
+<script type="module" src="js/live.js" data-zone="0"></script>
+</body>
+</html>

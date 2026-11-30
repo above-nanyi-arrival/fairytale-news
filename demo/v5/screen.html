@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>舞台大螢幕</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/base.css">
+<style>
+  /* 照美術的「童話新聞動態排行榜」：固定 1280×720 畫布，等比縮放到任何投影解析度 */
+  html, body { height: 100%; overflow: hidden; }
+  body { background: var(--paper-2); }
+  .frame { width: 1280px; height: 720px; position: absolute; left: 50%; top: 50%; background: var(--paper); transform-origin: center; flex: none;
+    box-shadow: 0 10px 40px rgba(0,0,0,.15); overflow: hidden; }
+
+  /* ---------- 報頭 ---------- */
+  .hd { position: absolute; left: 24px; right: 24px; top: 16px; height: 76px; display: flex; align-items: center; gap: 18px; border-bottom: 3px solid var(--ink); }
+  .hd__logo { display: flex; align-items: center; gap: 8px; }
+  .hd__logo .sun { font-size: 34px; color: var(--yellow); line-height: 1; }
+  .hd__logo h1 { font-family: var(--serif); font-weight: 900; font-size: 38px; margin: 0; line-height: 1; }
+  .hd__logo .station { background: var(--navy); color: #fff; font-family: var(--serif); font-weight: 900; font-size: 30px; padding: 0 10px; transform: rotate(-2deg); box-shadow: var(--shadow); }
+  .hd__logo small { position: absolute; left: 44px; bottom: 4px; font-size: 11px; font-weight: 900; letter-spacing: .3em; }
+  .bubble { border: 2px solid var(--ink); background: #fffdf7; font-family: var(--serif); font-weight: 900; font-size: 15px; line-height: 1.3; padding: 4px 10px; border-radius: 14px 14px 14px 2px; }
+  .hd__right { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+  .people { display: flex; align-items: center; gap: 14px; border: 2px solid var(--ink); background: #fffdf7; padding: 2px 12px; font-weight: 900; font-size: 14px; }
+  .people b { font-family: var(--serif); font-size: 26px; color: var(--red); font-variant-numeric: tabular-nums; min-width: 1.5em; text-align: right; }
+  .people b.bump { animation: bump .5s ease; }
+  .hot { background: var(--red); color: #fff; font-weight: 900; font-size: 14px; letter-spacing: .08em; padding: 3px 14px; }
+  .hot::before { content: "◉ "; animation: blink 1.2s infinite; }
+
+  /* ---------- 排行卡片（位置用絕對座標，排名變動時滑到新位置） ---------- */
+  .board { position: absolute; inset: 0; }
+  .card { position: absolute; background: #fffdf7; border: 2px solid var(--ink); overflow: hidden;
+    transition: left .9s cubic-bezier(.3,.9,.3,1), top .9s cubic-bezier(.3,.9,.3,1), width .9s cubic-bezier(.3,.9,.3,1), height .9s cubic-bezier(.3,.9,.3,1); }
+  .card.up { animation: flashUp 1.2s ease; }
+  .card__art { position: absolute; right: -4px; bottom: -4px; height: 92%; max-width: 62%; object-fit: contain; object-position: bottom right; pointer-events: none; }
+  .card__rank { position: absolute; left: 0; top: 0; background: var(--red); color: #fff; font-family: var(--serif); font-weight: 900; padding: 2px 8px; z-index: 1; }
+  .card__story { position: absolute; z-index: 1; font-weight: 900; }
+  .card__head { position: absolute; z-index: 1; font-family: var(--serif); font-weight: 900; line-height: 1.2; margin: 0; }
+  .card__head, .card__lead { text-shadow: 0 0 6px #fffdf7, 0 0 3px #fffdf7; }
+  .card__kicker, .card__lead { position: absolute; z-index: 1; display: none; }
+  .card__stats { position: absolute; z-index: 1; left: 8px; bottom: 6px; display: flex; gap: 12px; font-weight: 700; color: var(--muted); align-items: baseline;
+    background: rgba(255,253,247,.92); padding: 0 6px 0 2px; }
+  .card__stats b { font-family: var(--serif); font-style: italic; color: var(--red); font-variant-numeric: tabular-nums; }
+  .card__stats b.pop { animation: pop .6s ease; display: inline-block; }
+
+  /* 小卡（04–12） */
+  .card[data-size="s"] .card__rank { font-size: 18px; }
+  .card[data-size="s"] .card__story { left: 46px; top: 4px; font-size: 13px; }
+  .card[data-size="s"] .card__head { display: none; }
+  .card[data-size="s"] .card__stats { font-size: 11px; }
+  .card[data-size="s"] .card__stats b { font-size: 15px; }
+  .card[data-size="s"] .card__art { max-width: 58%; height: 86%; }
+
+  /* 中卡（02–03） */
+  .card[data-size="m"] .card__rank { font-size: 22px; }
+  .card[data-size="m"] .card__story { left: 52px; top: 6px; font-size: 14px; }
+  .card[data-size="m"] .card__head { left: 12px; top: 48px; width: 48%; font-size: 20px; }
+  .card[data-size="m"] .card__art { max-width: 50%; height: 84%; }
+  .card[data-size="m"] .card__stats { font-size: 12px; }
+  .card[data-size="m"] .card__stats b { font-size: 18px; }
+
+  /* TOP 01 大卡 */
+  .card[data-size="l"] { box-shadow: 6px 6px 0 var(--ink); }
+  .card[data-size="l"] .card__rank { left: 18px; top: 20px; font-size: 26px; padding: 8px 14px; transform: rotate(-3deg); box-shadow: var(--shadow); }
+  .card[data-size="l"] .card__rank::before { content: "TOP "; font-size: 18px; }
+  .card[data-size="l"] .card__kicker { display: block; left: 130px; top: 22px; font-size: 11px; font-weight: 900; letter-spacing: .12em; color: var(--red); }
+  .card[data-size="l"] .card__story { left: 130px; top: 40px; font-size: 22px; font-family: var(--serif); }
+  .card[data-size="l"] .card__head { left: 22px; top: 110px; width: 74%; font-size: 44px; text-wrap: balance; }
+  .card[data-size="l"] .card__lead { display: block; left: 22px; top: 232px; width: 60%; font-size: 15px; font-weight: 700; padding-bottom: 4px; border-bottom: 4px solid var(--yellow); }
+  .card[data-size="l"] .card__art { height: 58%; max-width: 66%; }
+  .card[data-size="l"] .card__stats { left: 22px; bottom: 18px; font-size: 15px; gap: 22px; }
+  .card[data-size="l"] .card__stats b { font-size: 34px; }
+
+  /* ---------- 底部 ---------- */
+  .ft { position: absolute; left: 24px; right: 24px; bottom: 10px; display: flex; justify-content: space-between; font-size: 11px; font-weight: 900; border-top: 2px solid var(--ink); padding-top: 4px; }
+  .ft b { color: var(--red); font-size: 14px; font-family: var(--serif); }
+  .ft .live::after { content: " ●"; color: var(--red); animation: blink 1.2s infinite; }
+
+  /* ---------- 第二～四區（排行榜以外） ---------- */
+  .zone-panel { position: absolute; left: 24px; right: 24px; top: 108px; bottom: 40px; display: flex; flex-direction: column; justify-content: center; gap: 22px; }
+  .zone-panel .zone-label { background: var(--navy); color: #fff; font-weight: 900; padding: 2px 12px; width: fit-content; }
+  .zone-panel h2 { font-family: var(--serif); font-weight: 900; font-size: 64px; margin: 0; line-height: 1.1; }
+  .zone-panel p { margin: 0; font-size: 20px; color: var(--muted); }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .steps div { border: 2px solid var(--ink); background: #fffdf7; padding: 16px; }
+  .steps b { background: var(--yellow); font-size: 12px; padding: 0 8px; }
+  .steps h3 { margin: 6px 0 4px; font-size: 20px; }
+  .steps p { font-size: 14px; }
+
+
+  @keyframes blink { 50% { opacity: .2; } }
+  @keyframes pop { 40% { transform: scale(1.6); } }
+  @keyframes bump { 40% { transform: scale(1.4); } }
+  @keyframes flashUp { 0% { background: var(--yellow); } 100% { background: #fffdf7; } }
+  @media (prefers-reduced-motion: reduce) { .card { transition: none; } .card.up, .card__stats b.pop { animation: none; } }
+</style>
+</head>
+<body>
+<div class="frame" id="frame">
+  <header class="hd">
+    <div class="hd__logo"><span class="sun">✳</span><h1>童話王國</h1><span class="station">新聞台</span><small>FAIRY TALE NEWS</small></div>
+    <div class="bubble">今天的童話，<br>你相信多少？</div>
+    <div class="hd__right">
+      <div class="people">目前參與人數 <b id="people">0</b></div>
+      <div class="hot" id="hotLabel">即時熱門童話 TOP 12</div>
+    </div>
+  </header>
+  <main id="main"></main>
+  <footer class="ft">
+    <span>童話王國新聞社｜特別號 001<span id="demoTag" hidden>　・本機模式：模擬人流</span></span>
+    <span>熱度＝瀏覽＋轉傳×2　重新排序 <b id="reorders">0</b> 次</span>
+    <span class="live">LIVE FROM THE KINGDOM</span>
+  </footer>
+</div>
+
+<script type="module">
+  import { watchLive, setLive, watchZone1Stats, isOnline } from './js/store.js';
+
+  /* 等比縮放 1280×720 畫布 */
+  const frame = document.getElementById('frame');
+  const fit = () => frame.style.transform = `translate(-50%, -50%) scale(${Math.min(innerWidth / 1280, innerHeight / 720)})`;
+  addEventListener('resize', fit); fit();
+
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const pad = n => String(n).padStart(2, '0');
+  const main = document.getElementById('main');
+  const NEWS = (await (await fetch('data/zone1-news.json')).json()).news;
+
+  /* 12 個名次的位置（1280×720 座標）：TOP 01 大卡、02–03 中卡、04–12 小卡 */
+  const SLOTS = (() => {
+    const s = [{ x: 24, y: 104, w: 560, h: 572, size: 'l' }];
+    s.push({ x: 600, y: 104, w: 322, h: 200, size: 'm' }, { x: 934, y: 104, w: 322, h: 200, size: 'm' });
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++)
+      s.push({ x: 600 + c * 223, y: 316 + r * 122, w: 210, h: 110, size: 's' });
+    return s;
+  })();
+
+  const ZONES = {
+    2: { name: '標題工廠', sub: '同一張圖片可以搭配不同的風格與情緒，產生不同的新聞。',
+         steps: [['選擇圖片', '從展覽圖庫挑選，或上傳自己的照片。'], ['設定風格與情緒', '六種標題風格、七種情緒，也可以自訂。'], ['預覽並發布', 'AI 生成新聞後可以修改，發布到王國新聞牆。']] },
+    3: { name: '查核實驗室', sub: '五道題都圍繞同一則新聞。每題的第一次提交用於計分。',
+         steps: [['瀏覽貼文與留言', '滑動類似 Threads 的動態牆，瀏覽 12 則童話新聞。'], ['選定新聞並作答', '查來源、找照片出處、比對資訊、判斷照片與整則爆料。'], ['查看結論與頭銜', '首次答對題數 ÷ 5 × 100%，授予查核偵探頭銜。']] },
+    4: { name: '王國回顧', sub: '回看前三區紀錄，寫下下次行動，再帶走個人小報。',
+         steps: [['逐張查看個人紀錄', '滑動選擇、自製新聞與讚數、查核達成率與頭銜。'], ['送出留言', '填寫「下一次，我會先＿＿」。'], ['線上觀看或列印', '在手機閱讀，或到列印站領取 A5 小報。']] }
+  };
+
+  /* ---------- 第一區：動態排行榜 ---------- */
+  let cards = {}, lastOrder = [], lastStats = {}, reorders = 0, stopStats = null;
+
+  function buildBoard() {
+    main.innerHTML = `<div class="board" id="board"></div>`;
+    document.getElementById('demoTag').hidden = isOnline();
+    const board = document.getElementById('board');
+    cards = {};
+    NEWS.forEach(n => {
+      const el = document.createElement('article');
+      el.className = 'card';
+      el.innerHTML = `
+        <img class="card__art" src="${n.image}" alt="">
+        <span class="card__rank"></span>
+        <span class="card__kicker">KINGDOM EXCLUSIVE ／ 獨家新聞</span>
+        <span class="card__story">${esc(n.story)}</span>
+        <h2 class="card__head">${esc(n.headline)}</h2>
+        <span class="card__lead">${esc(n.lead)}</span>
+        <div class="card__stats"><span>瀏覽人數 <b data-k="views">0</b></span><span>轉傳 <b data-k="share">0</b></span></div>`;
+      board.appendChild(el);
+      cards[n.id] = el;
+    });
+    lastOrder = []; lastStats = {};
+  }
+
+  function place(stats) {
+    const heat = id => (stats[id]?.views || 0) + (stats[id]?.share || 0) * 2;
+    const order = NEWS.map(n => n.id).sort((a, b) => heat(b) - heat(a) || NEWS.find(n => n.id === a).no - NEWS.find(n => n.id === b).no);
+    if (lastOrder.length && order.join() !== lastOrder.join()) {
+      reorders += 1;
+      document.getElementById('reorders').textContent = reorders;
+    }
+    order.forEach((id, rank) => {
+      const el = cards[id], slot = SLOTS[rank], s = stats[id] || {};
+      if (lastOrder.length && lastOrder.indexOf(id) > rank) {   // 名次往上爬就閃一下
+        el.classList.remove('up'); void el.offsetWidth; el.classList.add('up');
+      }
+      Object.assign(el.style, { left: slot.x + 'px', top: slot.y + 'px', width: slot.w + 'px', height: slot.h + 'px', zIndex: 20 - rank });
+      el.dataset.size = slot.size;
+      el.querySelector('.card__rank').textContent = pad(rank + 1);
+      el.querySelectorAll('.card__stats b').forEach(b => {
+        const val = s[b.dataset.k] || 0;
+        if (String(val) !== b.textContent) {
+          b.textContent = val;
+          if (lastStats[id]) { b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
+        }
+      });
+    });
+    lastOrder = order; lastStats = stats;
+  }
+
+  function showBoard() {
+    buildBoard();
+    stopStats = watchZone1Stats(NEWS.map(n => n.id), (stats, { participants }) => {
+      place(stats);
+      const p = document.getElementById('people');
+      if (p.textContent !== String(participants)) { p.textContent = participants; p.classList.remove('bump'); void p.offsetWidth; p.classList.add('bump'); }
+    });
+  }
+
+  /* ---------- 其他區 ---------- */
+  function showPanel(z) {
+    const info = ZONES[z];
+    main.innerHTML = `<div class="zone-panel">
+      <span class="zone-label">第${'一二三四'[z - 1]}區</span>
+      <h2>${esc(info.name)}</h2><p>${esc(info.sub)}</p>
+      <div class="steps">${info.steps.map(([h, p], k) => `<div><b>STEP ${pad(k + 1)}</b><h3>${esc(h)}</h3><p>${esc(p)}</p></div>`).join('')}</div>
+    </div>`;
+  }
+
+  let zone = 0;
+  function show(z) {
+    if (z === zone) return;
+    zone = z;
+    stopStats?.(); stopStats = null;
+    document.getElementById('hotLabel').hidden = z !== 1;
+    z === 1 ? showBoard() : showPanel(z);
+  }
+
+  watchLive(l => show(l.zone || 1));
+
+  // 用筆電報告時，按鍵盤 1–4 或左右鍵切區（會同步到所有人）
+  addEventListener('keydown', e => {
+    if (/^[1-4]$/.test(e.key)) setLive({ zone: Number(e.key) });
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') setLive({ zone: Math.min(4, zone + 1) });
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') setLive({ zone: Math.max(1, zone - 1) });
+  });
+</script>
+</body>
+</html>
