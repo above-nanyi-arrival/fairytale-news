@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>報告遙控器</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/base.css">
+<style>
+  .ctl-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 20px 0 12px; border-bottom: 3px solid var(--rule); }
+  .ctl-head h1 { font-family: var(--serif); font-weight: 900; font-size: 1.5rem; margin: 0; }
+  .state { font-size: .75rem; font-weight: 700; padding: 2px 8px; background: var(--paper-2); }
+  .state.on { background: var(--red); color: #fff; }
+
+  .toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 20px 0; padding: 14px; border: 2px solid var(--ink); background: #fffdf7; }
+  .toggle b { display: block; }
+  .toggle .note { display: block; }
+  .switch { position: relative; width: 64px; height: 34px; flex: none; border: 2px solid var(--ink); background: var(--paper-2); }
+  .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; background: var(--ink); transition: transform .2s; }
+  .switch[aria-checked="true"] { background: var(--red); }
+  .switch[aria-checked="true"]::after { transform: translateX(30px); background: #fff; }
+
+  .zones { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .zone-btn { border: 2px solid var(--ink); background: var(--paper); padding: 18px 10px; text-align: left; box-shadow: var(--shadow); min-height: 110px; }
+  .zone-btn small { display: block; font-size: .72rem; font-weight: 700; color: var(--muted); }
+  .zone-btn span { display: block; font-family: var(--serif); font-weight: 900; font-size: 1.3rem; margin-top: 4px; }
+  .zone-btn[aria-pressed="true"] { background: var(--yellow); }
+  .zone-btn[aria-pressed="true"] small::after { content: "　● 目前"; color: var(--red); }
+  .zone-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+
+  .nav { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+  .links { display: grid; gap: 8px; margin-top: 28px; }
+  .links a { color: var(--navy); font-weight: 700; }
+  .uid { font-family: ui-monospace, Menlo, monospace; font-size: .75rem; word-break: break-all; background: var(--paper-2); padding: 8px; }
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="ctl-head">
+    <h1>報告遙控器</h1>
+    <span class="state" id="state">同步關閉</span>
+  </header>
+
+  <div class="toggle">
+    <div>
+      <b>觀眾手機跟著報告跳區</b>
+      <span class="note">只在報告時打開。正式展期記得關掉。</span>
+    </div>
+    <button class="switch" id="switch" role="switch" aria-checked="false" aria-label="觀眾手機同步"></button>
+  </div>
+
+  <div class="zones" role="group" aria-label="切換展區">
+    <button class="zone-btn" data-zone="1"><small>第一區</small><span>童話新聞牆</span></button>
+    <button class="zone-btn" data-zone="2"><small>第二區</small><span>標題工廠</span></button>
+    <button class="zone-btn" data-zone="3"><small>第三區</small><span>查核實驗室</span></button>
+    <button class="zone-btn" data-zone="4"><small>第四區</small><span>王國回顧</span></button>
+  </div>
+  <div class="nav">
+    <button class="btn btn--ghost" id="prev">← 上一區</button>
+    <button class="btn" id="next" style="margin-top:0">下一區 →</button>
+  </div>
+
+  <div class="links">
+    <a href="screen.html" target="_blank" rel="noopener">開啟舞台大螢幕頁 ↗</a>
+    <a href="index.html" target="_blank" rel="noopener">開啟觀眾入口頁 ↗</a>
+    <p class="note" id="modeNote"></p>
+    <div id="uidBox" hidden>
+      <p class="note">這台裝置的管理者 UID（貼到 firestore.rules 的 isPresenter 裡，只有這台能遙控）：</p>
+      <div class="uid" id="uid"></div>
+    </div>
+  </div>
+</main>
+
+<script type="module">
+  import { watchLive, setLive, isOnline, getAuthUid } from './js/store.js';
+  let live = { enabled: false, zone: 1 };
+  const sw = document.getElementById('switch');
+  const zoneBtns = document.querySelectorAll('.zone-btn');
+
+  watchLive(l => {
+    live = l;
+    sw.setAttribute('aria-checked', l.enabled);
+    const st = document.getElementById('state');
+    st.textContent = l.enabled ? `同步中・第 ${l.zone} 區` : '同步關閉';
+    st.classList.toggle('on', l.enabled);
+    zoneBtns.forEach(b => b.setAttribute('aria-pressed', Number(b.dataset.zone) === l.zone));
+  });
+
+  sw.onclick = () => setLive({ enabled: !live.enabled });
+  zoneBtns.forEach(b => b.onclick = () => setLive({ zone: Number(b.dataset.zone) }));
+  document.getElementById('prev').onclick = () => setLive({ zone: Math.max(1, live.zone - 1) });
+  document.getElementById('next').onclick = () => setLive({ zone: Math.min(4, live.zone + 1) });
+
+  document.getElementById('modeNote').textContent = isOnline()
+    ? '連線模式：所有連上網站的手機與大螢幕都會同步。'
+    : '本機模式：只有這個瀏覽器裡開著的其他分頁會同步。接上 Firebase 後才會同步到其他手機。';
+  getAuthUid().then(uid => {
+    if (!uid) return;
+    document.getElementById('uid').textContent = uid;
+    document.getElementById('uidBox').hidden = false;
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 能遙控報告進度的裝置：打開 control.html 會顯示該裝置的 UID，貼進下面的清單
+    function isPresenter() {
+      return request.auth != null && request.auth.uid in ['貼上你的UID'];
+    }
+
+    // 觀眾紀錄：必須是網站上匿名登入的使用者才能讀寫，不能刪除
+    match /visitors/{visitorId} {
+      allow read, create, update: if request.auth != null;
+      allow delete: if false;
+    }
+
+    // 全場統計：只能把 share / skip 其中一個加 1
+    match /stats/{statId} {
+      allow read: if true;
+      allow create, update: if request.auth != null
+        && request.resource.data.keys().hasOnly(['share', 'skip'])
+        && request.resource.data.diff(resource == null ? {} : resource.data).affectedKeys().size() == 1;
+    }
+
+    // 第二區作品：本人可以建立；讀取開放給新聞牆（審核與按讚之後再細分）
+    match /works/{visitorId} {
+      allow read: if true;
+      allow create, update: if request.auth != null;
+      allow delete: if false;
+    }
+
+    // 報告同步：大家都能讀，只有報告者能改
+    match /control/{docId} {
+      allow read: if true;
+      allow write: if isPresenter();
+    }
+  }
+}

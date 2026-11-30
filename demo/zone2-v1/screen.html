@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>舞台大螢幕</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/base.css">
+<style>
+  /* 16:9 投影用。字級跟著視窗寬度縮放，投影機解析度不同也不會跑版 */
+  html, body { height: 100%; }
+  body { overflow: hidden; font-size: clamp(12px, 1.15vw, 22px); }
+  .stage { height: 100%; display: grid; grid-template-columns: 30% 1fr; grid-template-rows: 1fr auto; }
+
+  .side { padding: 3.2em 2.4em 2em; border-right: 3px solid var(--rule); display: flex; flex-direction: column; gap: 1.2em; min-width: 0; }
+  .side .masthead__title h1 { font-size: 2.6em; }
+  .side .station { font-size: 1.5em; }
+  .zone-label { display: inline-block; background: var(--navy); color: #fff; font-weight: 700; padding: .1em .7em; font-size: 1em; width: fit-content; }
+  .zone-title { font-family: var(--serif); font-weight: 900; font-size: 3.6em; line-height: 1.1; margin: 0; text-wrap: balance; }
+  .zone-sub { font-size: 1.15em; margin: 0; color: var(--muted); }
+  .zone-dots { display: flex; gap: .5em; margin-top: auto; }
+  .zone-dots span { flex: 1; height: .45em; background: var(--paper-2); }
+  .zone-dots span.on { background: var(--red); }
+
+  .main { padding: 3.2em 3em 2em; min-width: 0; position: relative; overflow: hidden; }
+
+  .foot { grid-column: 1 / -1; display: flex; align-items: center; gap: 1.5em; padding: .8em 2.4em; background: var(--ink); color: #fff; }
+  .foot .qr { background: #fff; padding: .3em; width: 5.4em; height: 5.4em; flex: none; }
+  .foot .qr img, .foot .qr canvas { width: 100% !important; height: 100% !important; }
+  .foot b { font-family: var(--serif); font-size: 1.4em; display: block; }
+  .foot .url { font-family: ui-monospace, Menlo, monospace; font-size: .9em; opacity: .8; word-break: break-all; }
+  .foot .live { margin-left: auto; font-weight: 700; letter-spacing: .15em; font-size: .85em; }
+  .foot .live.on { color: var(--yellow); }
+  .foot .live.on::before { content: "● "; animation: blink 1.2s infinite; }
+  @keyframes blink { 50% { opacity: .2; } }
+
+  /* 第一區：12 則新聞輪播＋全場轉傳比例 */
+  .z1 { display: grid; grid-template-columns: 1.35fr 1fr; gap: 2.4em; height: 100%; }
+  .z1-card { background: #fffdf7; border: 3px solid var(--ink); box-shadow: .5em .5em 0 var(--ink); padding: 2em; display: flex; flex-direction: column; gap: 1em; min-width: 0; }
+  .z1-card .no { font-family: var(--serif); font-weight: 900; font-size: 1.2em; background: var(--yellow); width: fit-content; padding: .1em .6em; transform: rotate(-3deg); box-shadow: var(--shadow); }
+  .z1-card h2 { font-family: var(--serif); font-weight: 900; font-size: 3em; line-height: 1.2; margin: 0; text-wrap: balance; }
+  .z1-card h2 em { font-style: normal; color: var(--red); }
+  .z1-card .lead { font-weight: 700; font-size: 1.3em; border-bottom: .2em solid var(--yellow); width: fit-content; }
+  .z1-card .split { margin-top: auto; display: flex; height: 3.6em; border: 3px solid var(--ink); }
+  .z1-card .split div { display: flex; align-items: center; padding: 0 .8em; color: #fff; font-weight: 900; font-size: 1.3em; white-space: nowrap; overflow: hidden; transition: flex-grow .8s; flex: 1 1 0; min-width: 0; }
+  .z1-card .split .skip { background: var(--muted); }
+  .z1-card .split .share { background: var(--green); justify-content: flex-end; }
+  .z1-card .count { font-size: .95em; color: var(--muted); }
+  .z1-card.swap { animation: swap .5s ease; }
+  @keyframes swap { from { opacity: 0; transform: translateX(2em); } }
+
+  .z1-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; justify-content: space-between; min-width: 0; }
+  .z1-list li { display: grid; grid-template-columns: 2.2em 1fr 3.6em; align-items: center; gap: .6em; font-size: .95em; padding: .15em 0; border-bottom: 1px solid #cfc7b5; }
+  .z1-list li.on { background: var(--yellow); }
+  .z1-list .n { font-family: var(--serif); font-weight: 900; }
+  .z1-list .bar { height: .7em; background: var(--paper-2); position: relative; }
+  .z1-list .bar i { position: absolute; inset: 0 auto 0 0; background: var(--green); transition: width .8s; }
+  .z1-list .p { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .z1-list .t { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .z1-list .bar { display: block; margin-top: .2em; }
+
+  /* 第二區：電視新聞牆（觀眾作品） */
+  .z2 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.6em; }
+  .work { background: #fffdf7; border: 2px solid var(--ink); box-shadow: var(--shadow); min-width: 0; }
+  .work .img { aspect-ratio: 4 / 3; background: var(--paper-2); display: grid; place-items: center; color: var(--muted); font-size: .85em; max-width: 100%; }
+  .work .txt { padding: .8em; }
+  .work .ai { font-size: .7em; font-weight: 700; color: var(--red); }
+  .work h3 { font-family: var(--serif); font-weight: 900; font-size: 1.2em; line-height: 1.35; margin: .2em 0; }
+  .work .likes { font-size: .8em; color: var(--muted); }
+  .placeholder-note { grid-column: 1 / -1; color: var(--muted); }
+
+  /* 第三、四區：只配置小螢幕 */
+  .phone-only { height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 1.6em; }
+  .phone-only h2 { font-family: var(--serif); font-weight: 900; font-size: 2.6em; margin: 0; }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1em; }
+  .steps div { border: 2px solid var(--ink); background: #fffdf7; padding: 1em; min-width: 0; }
+  .steps b { display: inline-block; background: var(--yellow); font-size: .75em; padding: 0 .5em; }
+  .steps h3 { margin: .3em 0; font-size: 1.15em; }
+  .steps p { margin: 0; font-size: .85em; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="stage">
+  <aside class="side">
+    <div class="masthead__title"><h1>童話王國</h1><span class="station">新聞台</span></div>
+    <span class="zone-label" id="zLabel"></span>
+    <h2 class="zone-title" id="zTitle"></h2>
+    <p class="zone-sub" id="zSub"></p>
+    <div class="zone-dots" id="zDots"><span></span><span></span><span></span><span></span></div>
+  </aside>
+  <main class="main" id="main"></main>
+  <footer class="foot">
+    <div class="qr" id="qr" aria-label="觀眾入口 QR Code"></div>
+    <div><b>掃碼一起體驗</b><span class="url" id="url"></span></div>
+    <span class="live" id="live">同步關閉</span>
+  </footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script type="module">
+  import { watchLive, setLive, watchZone1Stats } from './js/store.js';
+
+  const ZONES = {
+    1: { name: '童話新聞牆', sub: '左右滑動做出判斷，再往下滑看新聞內容與全場選擇。' },
+    2: { name: '標題工廠', sub: '同一張圖片可以搭配不同的風格與情緒，產生不同的新聞。' },
+    3: { name: '查核實驗室', sub: '五道題都圍繞同一則新聞。每題的第一次提交用於計分。',
+         steps: [['瀏覽貼文與留言', '滑動類似 Threads 的動態牆，瀏覽 12 則童話新聞。'],
+                 ['選定新聞並作答', '五題：查來源、找照片出處、比對資訊、判斷照片、判斷整則爆料。'],
+                 ['查看結論與頭銜', '首次答對題數 ÷ 5 × 100%，授予查核偵探頭銜。']] },
+    4: { name: '王國回顧', sub: '回看前三區紀錄，寫下下次行動，再帶走收錄留言的個人小報。',
+         steps: [['逐張查看個人紀錄', '新聞牆的滑動選擇、自製新聞與讚數、查核達成率與頭銜。'],
+                 ['送出留言', '填寫「下一次，我會先＿＿」，收錄到個人小報。'],
+                 ['線上觀看或列印', '在手機閱讀，或到列印站掃碼領取 A5 小報。']] }
+  };
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const pad = n => String(n).padStart(2, '0');
+  const main = document.getElementById('main');
+  let zone = 0, stopZone = () => {};
+
+  // 觀眾入口網址與 QR
+  const joinUrl = new URL('index.html', location.href).href;
+  document.getElementById('url').textContent = joinUrl;
+  if (window.QRCode) new QRCode(document.getElementById('qr'), { text: joinUrl, width: 160, height: 160, correctLevel: QRCode.CorrectLevel.M });
+
+  const NEWS = (await (await fetch('data/zone1-news.json')).json()).news;
+
+  function show(z) {
+    if (z === zone) return;
+    zone = z; stopZone();
+    const info = ZONES[z];
+    document.getElementById('zLabel').textContent = `第${'一二三四'[z - 1]}區`;
+    document.getElementById('zTitle').textContent = info.name;
+    document.getElementById('zSub').textContent = info.sub;
+    document.querySelectorAll('#zDots span').forEach((d, i) => d.classList.toggle('on', i < z));
+    ({ 1: zone1, 2: zone2 }[z] || phoneOnly)(info);
+  }
+
+  // 第一區：輪播 12 則新聞，每 7 秒換一則，比例即時更新
+  function zone1() {
+    let i = 0, stats = {};
+    main.innerHTML = `<div class="z1"><div class="z1-card" id="z1card"></div><ol class="z1-list" id="z1list"></ol></div>`;
+    const card = () => {
+      const n = NEWS[i], s = stats[n.id] || { share: 0, skip: 0 }, total = s.share + s.skip;
+      const pShare = total ? Math.round(s.share / total * 100) : 50;
+      const h = esc(n.headline).replace(esc(n.emphasis), `<em>${esc(n.emphasis)}</em>`);
+      const el = document.getElementById('z1card');
+      el.innerHTML = `
+        <span class="no">TOP ${pad(n.no)}</span>
+        <span class="tag" style="width:fit-content">${esc(n.desk)}</span>
+        <h2>${h}</h2>
+        <span class="lead">${esc(n.lead)}</span>
+        <div class="split">
+          <div class="skip" style="flex-grow:${100 - pShare}">不轉傳 ${100 - pShare}%</div>
+          <div class="share" style="flex-grow:${pShare}">轉傳 ${pShare}%</div>
+        </div>
+        <span class="count">全場 ${total} 位查核員作答</span>`;
+    };
+    const list = () => {
+      document.getElementById('z1list').innerHTML = NEWS.map((n, k) => {
+        const s = stats[n.id] || { share: 0, skip: 0 }, t = s.share + s.skip, p = t ? Math.round(s.share / t * 100) : 0;
+        return `<li class="${k === i ? 'on' : ''}"><span class="n">${pad(n.no)}</span>
+          <span><span class="t">${esc(n.story)}</span><span class="bar"><i style="width:${p}%"></i></span></span>
+          <span class="p">${p}%</span></li>`;
+      }).join('');
+    };
+    const stopStats = watchZone1Stats(NEWS.map(n => n.id), s => { stats = s; card(); list(); });
+    card(); list();
+    const t = setInterval(() => {
+      i = (i + 1) % NEWS.length; card(); list();
+      const el = document.getElementById('z1card'); el.classList.remove('swap'); void el.offsetWidth; el.classList.add('swap');
+    }, 7000);
+    stopZone = () => { clearInterval(t); stopStats(); };
+  }
+
+  // 第二區：電視新聞牆（作品資料之後接 Firestore）
+  function zone2() {
+    const samples = [
+      ['突發！森林深處驚見神秘身影，目擊者直呼：完全不敢相信！', 128],
+      ['獨家揭露！王宮舞會午夜驚魂，玻璃鞋主人身分成謎', 96],
+      ['驚人發現！池塘醜小鴨竟是天鵝，鄰居全都看走眼', 74]
+    ];
+    main.innerHTML = `<div class="z2">
+      ${samples.map(([h, l]) => `<article class="work"><div class="img">觀眾作品配圖</div>
+        <div class="txt"><span class="ai">AI 模擬新聞｜非真實報導</span><h3>${esc(h)}</h3><span class="likes">♥ ${l}</span></div></article>`).join('')}
+      <p class="placeholder-note">範例作品。第二區完成後，這裡會即時輪播觀眾發布的新聞。</p></div>`;
+  }
+
+  // 第三、四區：大螢幕只放流程，操作看小螢幕的手機投影
+  function phoneOnly(info) {
+    main.innerHTML = `<div class="phone-only">
+      <h2>請看小螢幕的手機操作</h2>
+      <div class="steps">${info.steps.map(([h, p], k) => `<div><b>STEP ${pad(k + 1)}</b><h3>${esc(h)}</h3><p>${esc(p)}</p></div>`).join('')}</div></div>`;
+  }
+
+  watchLive(l => {
+    const lv = document.getElementById('live');
+    lv.textContent = l.enabled ? '觀眾同步中' : '同步關閉';
+    lv.classList.toggle('on', l.enabled);
+    show(l.zone || 1);
+  });
+
+  // 用筆電報告時，也可以直接按鍵盤 1–4 或左右鍵切區（會同步到所有人）
+  addEventListener('keydown', e => {
+    if (/^[1-4]$/.test(e.key)) setLive({ zone: Number(e.key) });
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') setLive({ zone: Math.min(4, zone + 1) });
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') setLive({ zone: Math.max(1, zone - 1) });
+  });
+</script>
+</body>
+</html>

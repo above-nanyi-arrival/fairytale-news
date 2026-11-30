@@ -1,0 +1,27 @@
+# macOS 自動產生的檔案
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# 編輯器設定
+.vscode/
+.idea/
+*.swp
+
+# Firebase 部署與本機測試產生的檔案
+.firebase/
+.firebaserc
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+
+# Node 套件（之後如果有用 npm）
+node_modules/
+npm-debug.log*
+
+# 金鑰與環境變數（AI 服務的 API 金鑰之類，絕對不要上傳）
+.env
+.env.*
+*.key
+serviceAccountKey*.json
