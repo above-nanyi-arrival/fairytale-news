@@ -16,6 +16,6 @@ export const APP_CHECK_SITE_KEY = "6LdCrj8uAAAAANskXlRwQ0nF8T25BJCQJDd1mMDR";
 
 // AI 模型：前面的失敗（例如模型名稱改了）會自動試下一個
 export const AI_MODELS = {
-  text: ["gemini-3.8-flash-lite", "gemini-3.8-flash", "gemini-3.1-flash-lite"],
+  text: ["gemini-3.8-flash", "gemini-3.1-flash-lite"],
   image: ["gemini-3.1-flash-lite-image", "gemini-3.1-flash-image"]
 };

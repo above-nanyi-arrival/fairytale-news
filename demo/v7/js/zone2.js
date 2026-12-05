@@ -1,7 +1,7 @@
 // 第二區｜標題工廠（照流程圖 A03 的六個步驟）
 // STEP 1 開始 → 2 選圖 → 3 風格與情緒 → 4 等待生成 → 5 預覽、修改或發布 → 6 發布成功
 import { getVisitor, applyMode, useGeneration, generationsLeft, publishWork } from './store.js';
-import { generateNews } from './mock-ai.js';
+import { generateNews } from './ai.js';
 
 const app = document.getElementById('app');
 const stepper = document.getElementById('stepper');
