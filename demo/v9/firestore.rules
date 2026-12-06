@@ -1,0 +1,59 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 能遙控報告進度的裝置：打開 control.html 會顯示該裝置的 UID，貼進下面的清單
+    function isPresenter() {
+      return request.auth != null && request.auth.uid in ['貼上你的UID'];
+    }
+
+    // 觀眾紀錄：必須是網站上匿名登入的使用者才能讀寫，不能刪除
+    match /visitors/{visitorId} {
+      allow read, create, update: if request.auth != null;
+      allow delete: if false;
+    }
+
+    // 全場統計：每次只能改一個欄位（第一區 views / share / skip / participants，第三區 likes / comments）
+    match /stats/{statId} {
+      allow read: if true;
+      allow create, update: if request.auth != null
+        && request.resource.data.keys().hasOnly(['views', 'share', 'skip', 'participants', 'likes', 'comments'])
+        && request.resource.data.diff(resource == null ? {} : resource.data).affectedKeys().size() == 1;
+    }
+
+    // 第二區作品：本人可以建立；讀取開放給新聞牆（審核與按讚之後再細分）
+    match /works/{visitorId} {
+      allow read: if true;
+      allow create, update: if request.auth != null;
+      allow delete: if false;
+    }
+
+    // 第二區每次生成的紀錄：只能新增，網站讀不到（在 Firebase 主控台看）
+    match /generations/{id} {
+      allow create: if request.auth != null;
+      allow read, update, delete: if false;
+    }
+
+    // 第三區留言：大家都看得到；只能新增，內容 1–240 字
+    match /zone3/{postId}/comments/{commentId} {
+      allow read: if true;
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['text', 'author', 'visitorId', 'at'])
+        && request.resource.data.text is string
+        && request.resource.data.text.size() > 0
+        && request.resource.data.text.size() <= 240;
+      allow update, delete: if false;
+    }
+
+    // 第三區每輪查核結果：只能新增，網站讀不到（在 Firebase 主控台看）
+    match /quizResults/{id} {
+      allow create: if request.auth != null;
+      allow read, update, delete: if false;
+    }
+
+    // 報告同步：大家都能讀，只有報告者能改
+    match /control/{docId} {
+      allow read: if true;
+      allow write: if isPresenter();
+    }
+  }
+}
