@@ -48,7 +48,7 @@ function commentsList(p, newIds = new Set()) {
 function commentsView(p) {
   return `<div class="thread"><article class="post" data-id="${p.id}">
       <div class="section-top"><h1>貼文留言</h1><button type="button" class="b" data-action="feed">返回動態牆</button></div>
-      ${identity(p)}<h2>${esc(p.headline)}</h2><p>${esc(p.summary)}</p>
+      ${identity(p)}<h2>${esc(p.headline)}</h2><p>${esc(p.summary)}</p>${photo(p)}
       <div class="actions">${likeBtn(p)}<button type="button" class="b b--red right" data-action="article" data-id="${p.id}">查核這則新聞</button></div>
       <h3 id="commentCount">${p.comments.length + liveComments.length} 則留言</h3>
       <ol class="comments" id="comments">${commentsList(p)}</ol>

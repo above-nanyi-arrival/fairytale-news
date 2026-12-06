@@ -92,12 +92,12 @@
 .verdict-pair .box--before { border-bottom: 0; }
 .verdict-pair .box--before p { text-decoration: line-through; text-decoration-color: var(--red); color: var(--muted); }
 .verdict-pair .box--after { border-left: 4px solid var(--navy); }
-.award { background: #f8e8b3; box-shadow: 3px 3px 0 var(--ink); padding: 12px 13px; border: 1px solid var(--ink); margin: 16px 0 12px; }
-.award-hero { display: grid; grid-template-columns: minmax(0, 1fr) 98px; align-items: center; gap: 5px; min-height: 88px; }
+.award { position: relative; background: #f8e8b3; box-shadow: 3px 3px 0 var(--ink); padding: 12px 13px; border: 1px solid var(--ink); margin: 56px 0 12px; }
+.award-hero { display: grid; grid-template-columns: minmax(0, 1fr) 118px; align-items: end; gap: 5px; min-height: 96px; }
 .award-label { display: inline-block; padding: 2px 6px; background: var(--navy); color: var(--light); font-size: .75rem; }
 .award-hero h2 { font-family: var(--serif); font-size: clamp(1.48rem, 6.1vw, 1.95rem); line-height: 1.23; margin: 6px 0; color: var(--navy); text-wrap: balance; }
 .award-name { margin: 0; font-size: .86rem !important; font-weight: 700; color: #594020; }
-.award-art { width: 98px; height: 102px; object-fit: contain; }
+.award-art { width: 168px; height: 168px; max-width: none; object-fit: contain; margin: -78px -26px -6px -24px; justify-self: end; filter: drop-shadow(3px 4px 0 rgba(27, 27, 27, .18)); position: relative; z-index: 1; }
 .award-score { border-top: 1px solid #9f8252; padding-top: 7px; margin-top: 3px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 9px; }
 .award-score strong { font-size: .82rem; }
 .award-score p { display: flex; gap: 7px; align-items: baseline; }
