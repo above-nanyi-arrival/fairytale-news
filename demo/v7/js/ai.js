@@ -11,6 +11,7 @@ const IMAGE_TIMEOUT = 45000;
 const STYLE_REF = 'images/stories/little-red.webp';   // 給生圖模型參考的美術風格
 
 let aiPromise = null;
+let lastImageModel = null;
 function aiModule() {
   if (!aiPromise) {
     aiPromise = (async () => {
@@ -37,10 +38,10 @@ async function tryModels(names, run) {
 }
 
 /* ---------- 文字：標題＋內文 ---------- */
-function textPrompt({ scene, style, emotion, imageType }) {
+function textPrompt({ scene, style, emotion }) {
   const topic = scene
-    ? `童話「${scene.story}」，畫面元素：${scene.keywords}。可參考的情節：${scene.scene}。`
-    : `觀眾上傳的一張照片（已轉成童話風插畫）。請把它想像成童話王國裡發生的一個場景。`;
+    ? `附上的插畫是童話「${scene.story}」，畫面元素：${scene.keywords}。可參考的情節：${scene.scene}。新聞要描述插畫裡看得到的角色與場景。`
+    : `附上的是觀眾上傳的照片。請先仔細看照片裡「真的出現」的主角（人、動物或物品）、動作和場景，新聞必須以這些內容為主角：例如照片是一隻坐在牆邊的貓，就寫成童話王國裡一隻貓的事件。不要編造照片裡沒有的主角。照片中若有真實人物，一律寫成童話角色，不要猜測他是誰。`;
   return `你是「童話王國新聞台」的記者，這是一個媒體識讀互動展覽。請依照下列設定，寫一則「刻意聳動」的童話新聞，讓觀眾體會標題與情緒如何影響判斷。
 
 素材：${topic}
@@ -58,12 +59,17 @@ function textPrompt({ scene, style, emotion, imageType }) {
 
 async function genText(mod, input) {
   const { m, ai } = mod;
+  // 把圖一起給寫文字的模型看，新聞內容才會跟圖有關
+  const picture = input.imageType === 'upload' && input.image
+    ? dataUrlPart(input.image)
+    : input.scene ? await urlToPart(`images/stories/${input.scene.id}.webp`).catch(() => null) : null;
   return tryModels(AI_MODELS.text, async name => {
     const model = m.getGenerativeModel(ai, {
       model: name,
       generationConfig: { responseMimeType: 'application/json', temperature: 1.0 }
     });
-    const res = await timeout(model.generateContent(textPrompt(input)), TEXT_TIMEOUT, '文字生成');
+    const parts = picture ? [textPrompt(input), picture] : textPrompt(input);
+    const res = await timeout(model.generateContent(parts), TEXT_TIMEOUT, '文字生成');
     const raw = res.response.text().trim().replace(/^```(?:json)?|```$/g, '');
     const j = JSON.parse(raw);
     if (!j.title || !j.copy) throw new Error('回傳格式不完整');
@@ -99,6 +105,7 @@ async function genImage(mod, photoDataUrl) {
     const part = res.response.inlineDataParts?.()?.[0];
     if (!part) throw new Error('沒有回傳圖片');
     const { mimeType, data } = part.inlineData;
+    lastImageModel = name;
     return `data:${mimeType};base64,${data}`;
   });
 }
@@ -118,10 +125,10 @@ export async function generateNews(input) {
   ]);
 
   let result;
-  if (text.status === 'fulfilled') result = { title: text.value.title, copy: text.value.copy, aiText: true };
+  if (text.status === 'fulfilled') result = { title: text.value.title, copy: text.value.copy, aiText: true, model: text.value.model };
   else { console.warn('[ai] 文字改用模板', text.reason); result = { ...(await mockNews({ ...input, quick: true })), aiText: false }; }
 
-  if (image.status === 'fulfilled' && image.value) { result.image = image.value; result.aiImage = true; }
+  if (image.status === 'fulfilled' && image.value) { result.image = image.value; result.aiImage = true; result.imageModel = lastImageModel; }
   else { result.image = input.image; result.aiImage = false; if (wantImage) console.warn('[ai] 圖片保留原圖', image.reason); }
   return result;
 }

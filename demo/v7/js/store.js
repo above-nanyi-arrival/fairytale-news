@@ -184,6 +184,17 @@ export async function publishWork(work) {
   return record;
 }
 
+/* ---------- 第二區：每次生成的紀錄 ---------- */
+// 每按一次「生成」就記一筆（不管有沒有發布），方便事後看 AI 寫了什麼、用了幾次。不存圖片。
+export async function logGeneration(rec) {
+  const fb = await firebase();
+  if (!fb) return;
+  const { fs, db } = fb;
+  try {
+    await fs.addDoc(fs.collection(db, 'generations'), { ...rec, visitorId: getVisitor().id, at: fs.serverTimestamp() });
+  } catch (e) { console.warn('[store] 生成紀錄寫入失敗', e); }
+}
+
 /* ---------- 第二區：大螢幕的頭條牆 ---------- */
 // 持續收到最新發布的作品（新的在前）。cb(works, total)。回傳取消監聽的函式。
 // 目前還沒有審核頁，所以先顯示全部作品；審核做好後改成只顯示 status === 'approved'。
