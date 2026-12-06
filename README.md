@@ -6,7 +6,7 @@
 
 **提案網站：** https://above-nanyi-arrival.github.io/fairytale-news/
 
-**互動 Demo：** https://above-nanyi-arrival.github.io/fairytale-news/demo/v6/index.html
+**互動 Demo：** https://above-nanyi-arrival.github.io/fairytale-news/demo/v8/index.html
 
 ---
 
@@ -14,18 +14,18 @@
 
 快閃展觀眾端網站的開發版本，依序放在 `demo/v1`、`demo/v2`、`demo/v3`⋯⋯，每次給組員看的版本就多一個資料夾。v5 起接上 Firebase：大家的手機數據即時互通，排行榜、參與人數與新聞牆都是真實數據（v1–v4 為本機模式）。
 
-### 最新版｜v6（2026.12.05）
+### 最新版｜v8（2026.12.06）
 
 | 頁面 | 網址 | 建議裝置 |
 | --- | --- | --- |
-| 入口・查核員證 | [index.html](https://above-nanyi-arrival.github.io/fairytale-news/demo/v6/) | 手機 |
-| 第一區｜童話新聞牆 | [zone1.html](https://above-nanyi-arrival.github.io/fairytale-news/demo/v6/zone1.html) | 手機 |
-| 第二區｜標題工廠 | [zone2.html](https://above-nanyi-arrival.github.io/fairytale-news/demo/v6/zone2.html) | 手機 |
-| 舞台大螢幕｜動態排行榜 | [screen.html](https://above-nanyi-arrival.github.io/fairytale-news/demo/v6/screen.html) | 電腦・投影 |
-| 報告遙控器 | [control.html](https://above-nanyi-arrival.github.io/fairytale-news/demo/v6/control.html) | 手機 |
+| 入口・查核員證 | [index.html](https://above-nanyi-arrival.github.io/fairytale-news/demo/v8/) | 手機 |
+| 第一區｜童話新聞牆 | [zone1.html](https://above-nanyi-arrival.github.io/fairytale-news/demo/v8/zone1.html) | 手機 |
+| 第二區｜標題工廠 | [zone2.html](https://above-nanyi-arrival.github.io/fairytale-news/demo/v8/zone2.html) | 手機 |
+| 舞台大螢幕｜動態排行榜 | [screen.html](https://above-nanyi-arrival.github.io/fairytale-news/demo/v8/screen.html) | 電腦・投影 |
+| 報告遙控器 | [control.html](https://above-nanyi-arrival.github.io/fairytale-news/demo/v8/control.html) | 手機 |
 
-- **第一區**：報紙頭版風格的故事牆。上下滑換下一則（沒興趣），左滑不轉傳、右滑轉傳，判斷後顯示全場轉傳比例，可點進完整報導。
-- **第二區**：選圖 → 風格與情緒 → 生成 → 預覽修改 → 發布。圖庫換上 3D 插畫，風格與第一區統一。AI 尚未串接，先用模板產生標題與文案。
+- **第一區**：報紙頭版風格的故事牆。上下滑換下一則（沒興趣），左滑不轉傳、右滑轉傳，判斷後顯示全場轉傳比例，可點進完整報導。12 則新聞已換上企劃完稿（內文、原典、新聞哪裡有問題、真實查核案例）。
+- **第二區**：選圖 → 風格與情緒 → 生成 → 預覽修改 → 發布。圖庫換上 3D 插畫，風格與第一區統一。接上 Firebase AI Logic：依照片內容生成標題與文案，上傳照片會轉成童話風插畫；AI 失敗時退回模板。
 - **大螢幕**：照美術設計的 1280×720 動態排行榜，熱度＝瀏覽＋轉傳×2，名次即時重新排序。
 - **報告同步**：遙控器切區時，大螢幕與觀眾手機會跟著跳轉（接上 Firebase 後才會跨裝置同步）。
 
@@ -33,6 +33,8 @@
 
 | 版本 | 內容 | 網址 |
 | --- | --- | --- |
+| v7（12.06） | 接上 AI 生成、文字依照片內容產生、生成紀錄 | [開啟](https://above-nanyi-arrival.github.io/fairytale-news/demo/v7/) |
+| v6（12.05） | 換到新 Firebase 專案 | [開啟](https://above-nanyi-arrival.github.io/fairytale-news/demo/v6/) |
 | v5（11.30） | 接上 Firebase（舊專案）、大螢幕新聞牆 | [開啟](https://above-nanyi-arrival.github.io/fairytale-news/demo/v5/) |
 | v4（11.30） | 第二區換上 3D 插畫 | [開啟](https://above-nanyi-arrival.github.io/fairytale-news/demo/v4/) |
 | v3（11.30） | 第一區報紙風故事牆＋直接滑卡判斷、大螢幕排行榜 | [開啟](https://above-nanyi-arrival.github.io/fairytale-news/demo/v3/) |
