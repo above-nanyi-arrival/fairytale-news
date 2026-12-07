@@ -98,6 +98,8 @@
   .work__img { flex: 1 1 auto; min-height: 0; display: flex; justify-content: center; align-items: flex-end; border-bottom: 2px solid var(--ink); padding: 6px 6px 0;
     background: repeating-linear-gradient(0deg, transparent 0 11px, rgba(27,27,27,.05) 11px 12px); }
   .work__img img { max-height: 100%; max-width: 100%; object-fit: contain; filter: drop-shadow(3px 5px 0 rgba(27,27,27,.15)); }
+  .work__img--upload { padding: 0; align-items: stretch; background: var(--paper-2); }
+  .work__img--upload img { width: 100%; height: 100%; max-width: none; max-height: none; object-fit: cover; filter: none; }
   .work__img--photo { align-items: center; color: var(--muted); font-weight: 700; font-size: 14px; background: var(--paper-2); }
   .work__body { flex: none; padding: 8px 10px 10px; }
   .work__ai { display: inline-block; background: var(--red); color: #fff; font-size: 10px; font-weight: 900; padding: 0 6px; }
@@ -243,9 +245,11 @@
       wall.innerHTML = works.map(w => {
         const key = w.id || w.visitorId || w.title;
         const isNew = !first && !seen.has(key);
-        const img = w.imageType !== 'upload' && STYLE_IDS.has(w.sceneId)
-          ? `<div class="work__img"><img src="images/stories/${w.sceneId}.webp" alt=""></div>`
-          : `<div class="work__img work__img--photo">觀眾照片</div>`;
+        const img = w.image && /^data:image\/(webp|jpeg|png);base64,/.test(w.image)
+          ? `<div class="work__img work__img--upload"><img src="${w.image}" alt=""></div>`
+          : w.imageType !== 'upload' && STYLE_IDS.has(w.sceneId)
+            ? `<div class="work__img"><img src="images/stories/${w.sceneId}.webp" alt=""></div>`
+            : `<div class="work__img work__img--photo">觀眾照片</div>`;
         return `<article class="work ${isNew ? 'is-new' : ''}">${img}${isNew ? '<span class="work__new">NEW</span>' : ''}
           <div class="work__body"><span class="work__ai">AI 模擬新聞｜非真實報導</span>
             <h3 class="work__title">${esc(w.title)}</h3>

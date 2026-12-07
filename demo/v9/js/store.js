@@ -162,6 +162,25 @@ export function useGeneration(max) {
 export function generationsLeft(max) { return Math.max(0, max - getVisitor().zone2.gens); }
 
 // work = { story, imageType: 'gallery'|'upload', image（本機預覽用的縮圖 dataURL）, style, emotion, title, copy }
+// 把 data URL 圖片縮小、轉成 webp（不支援就 jpeg），控制在 Firestore 一筆資料 1MB 以內
+function shrinkImage(dataUrl, max = 640, quality = 0.72) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      let out = c.toDataURL('image/webp', quality);
+      if (!out.startsWith('data:image/webp')) out = c.toDataURL('image/jpeg', quality);
+      for (let q = quality; out.length > 700000 && q > 0.3; q -= 0.15) out = c.toDataURL('image/jpeg', q);
+      out.length > 900000 ? reject(new Error('圖片太大')) : resolve(out);
+    };
+    img.onerror = reject;
+    img.src = dataUrl;
+  });
+}
+
 export async function publishWork(work) {
   const v = getVisitor();
   const record = { ...work, publishedAt: Date.now() };
@@ -174,8 +193,11 @@ export async function publishWork(work) {
   const fb = await firebase();
   if (fb) {
     const { fs, db } = fb;
-    const { image, ...rest } = record;   // 圖片之後改傳 Firebase Storage，這裡先不寫進資料庫
-    const doc = { ...rest, visitorId: v.id, likes: 0, status: 'pending', publishedAt: fs.serverTimestamp() };
+    const { image, ...rest } = record;
+    // 觀眾上傳（或 AI 轉成童話風）的照片：縮成約 640px 的小圖直接存進作品資料，大螢幕新聞牆才看得到
+    let small = null;
+    if (typeof image === 'string' && image.startsWith('data:')) small = await shrinkImage(image).catch(() => null);
+    const doc = { ...rest, image: small, visitorId: v.id, likes: 0, status: 'pending', publishedAt: fs.serverTimestamp() };
     await Promise.all([
       fs.setDoc(fs.doc(db, 'works', v.id), doc),             // 一人一則作品，給動態牆與按讚用
       fs.setDoc(fs.doc(db, 'visitors', v.id), { zone2: { gens: v.zone2.gens, title: rest.title, publishedAt: fs.serverTimestamp() } }, { merge: true })

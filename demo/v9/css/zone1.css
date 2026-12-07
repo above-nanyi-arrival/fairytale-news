@@ -147,11 +147,12 @@ body.immersive .masthead { display: none; }
 .story__no small { display: block; font-size: .5rem; letter-spacing: .12em; }
 
 /* 插畫沒有底色：線框高度跟著插畫（約 2/3），插畫的頭衝出框外，像從 2D 報紙跳出來 */
-.story__art { position: relative; flex: 1 1 auto; min-height: 120px; container-type: size; display: flex; align-items: center; }
-.story__pop { position: relative; width: 100%; display: flex; justify-content: center; padding-top: 2px; }
-.story__pop::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 64%;
+.story__art { position: relative; flex: 1 1 auto; min-height: 140px; container-type: size; }
+/* 插畫一律貼齊插畫區底部、左右置中；線框是插畫高度的下方 62%，所以每張圖的頭都會衝出框外 */
+.story__pop { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; }
+.story__pop::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 62%;
   border: 2px solid var(--ink); background: repeating-linear-gradient(0deg, transparent 0 11px, rgba(27,27,27,.06) 11px 12px); }
-.story__pop img { position: relative; z-index: 1; max-height: calc(100cqh - 4px); max-width: 100%; width: auto; object-fit: contain; margin-bottom: 2px;
+.story__pop img { position: relative; z-index: 1; display: block; max-height: calc(100cqh - 10px); max-width: calc(100cqw - 20px); width: auto; height: auto; object-fit: contain; margin-bottom: 10px;
   filter: drop-shadow(6px 10px 0 rgba(27,27,27,.18)) drop-shadow(0 14px 16px rgba(0,0,0,.18)); }
 .story__art .stamp { position: absolute; z-index: 2; right: 8px; bottom: 54%; font-size: .72rem; }
 
