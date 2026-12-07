@@ -113,7 +113,7 @@
   .spot.swap .spot__img img, .spot.swap .spot__body { animation: swapIn .6s ease both; }
   .spot.is-new { box-shadow: 6px 6px 0 var(--red); }
   .spot.is-new .spot__badge { background: var(--red); }
-  .queue { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: auto repeat(2, 1fr); gap: 14px; min-height: 0; }
+  .queue { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, 1fr); gap: 14px; min-height: 0; }
   .queue__label { grid-column: 1 / -1; font-size: 12px; font-weight: 900; letter-spacing: .12em; border-bottom: 2px solid var(--ink); padding-bottom: 3px; display: flex; justify-content: space-between; }
   .work { position: relative; background: #fffdf7; border: 2px solid var(--ink); display: grid; grid-template-rows: 1fr 76px; overflow: hidden; min-width: 0; min-height: 0; }
   .work.is-new { animation: workIn .7s cubic-bezier(.2,1.3,.4,1); box-shadow: 4px 4px 0 var(--red); }
@@ -285,7 +285,6 @@
           </div>
         </article>
         <section class="queue">
-          <div class="queue__label"><span>接下來放大</span><span>共 ${works.length} 則</span></div>
           ${next.map(n => `<article class="work">${artFor(n, 'work__img')}
             <div class="work__body"><h3 class="work__title">${esc(n.title)}</h3></div></article>`).join('')}
           ${Array.from({ length: Math.max(0, 6 - next.length) }, () => `<div class="work work--ghost">等待更多頭條</div>`).join('')}

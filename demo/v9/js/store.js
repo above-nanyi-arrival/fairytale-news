@@ -26,10 +26,23 @@ if (new URLSearchParams(location.search).has('reset')) {
   try {
     Object.keys(localStorage).filter(k => k.startsWith('fk_')).forEach(k => localStorage.removeItem(k));
     sessionStorage.clear();
+    sessionStorage.setItem('fk_just_reset', '1');
   } catch { /* ignore */ }
   location.replace(location.pathname + location.hash);
   throw new Error('reset');   // 停止這次載入，等重新整理
 }
+// 重置完的那一次載入：跳一個小提示，確認真的清掉了
+try {
+  if (sessionStorage.getItem('fk_just_reset')) {
+    sessionStorage.removeItem('fk_just_reset');
+    const t = document.createElement('div');
+    t.textContent = '✓ 已重新開始，你現在是一位新的查核員';
+    t.setAttribute('role', 'status');
+    t.style.cssText = 'position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:99;background:#1b1b1b;color:#fff;font:700 14px/1.4 sans-serif;padding:10px 16px;box-shadow:3px 3px 0 #e6b20c;transition:opacity .4s';
+    document.body.appendChild(t);
+    setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 500); }, 2600);
+  }
+} catch { /* ignore */ }
 
 /* ---------- Firebase（只有設定好才載入） ---------- */
 let fbPromise = null;
