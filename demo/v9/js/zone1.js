@@ -115,7 +115,13 @@ function renderFeed() {
     </section>`;
 
   const feed = document.getElementById('feed');
-  const hideHint = () => document.getElementById('gestureHint')?.remove();
+  const hideHint = () => {
+    const h = document.getElementById('gestureHint');
+    if (!h) return;
+    h.classList.add('is-out');
+    setTimeout(() => h.remove(), 400);
+  };
+  setTimeout(hideHint, 2800);   // 說明只停約 3 秒，不要一直蓋住第一張圖
 
   // 已判斷的則數顯示全場結果
   NEWS.forEach(n => { const c = choices[n.id]?.choice; if (c) fillResult(n, c, document.getElementById(`f-${n.id}`)); });
@@ -140,6 +146,8 @@ function renderFeed() {
         document.getElementById('doneCount').textContent = done;
         document.getElementById('doneCount2').textContent = done;
         fillResult(n, choice, document.getElementById(`f-${n.id}`));
+        // 判斷完讓蓋章停一下，直接進完整報導（返回時會回到這一則）
+        setTimeout(() => { if (location.hash === '' || location.hash === '#list') location.hash = n.id; }, 650);
       }
     });
     article.querySelectorAll('.mini-btn').forEach(b => b.addEventListener('click', () => swipe.fling(b.dataset.dir, 'button')));
@@ -169,6 +177,12 @@ function renderFeed() {
   document.getElementById('toTop').onclick = e => { e.preventDefault(); feed.scrollTo({ top: 0, behavior: 'smooth' }); };
   const last = SS.get();
   if (last) document.getElementById(`s-${last}`)?.scrollIntoView({ block: 'start' });
+}
+
+function nextUndecided(n) {
+  const done = getVisitor().zone1.choices, i = NEWS.indexOf(n);
+  for (let k = 1; k < NEWS.length; k++) { const m = NEWS[(i + k) % NEWS.length]; if (!done[m.id]) return m; }
+  return null;
 }
 
 /* ---------- STEP 3：左右滑判斷 ---------- */
@@ -289,10 +303,12 @@ async function renderAfter(n, choice, justDecided) {
       </div>
 
       <div class="actions">
-        <a class="btn" href="#list">回到故事牆</a>
+        <a class="btn" href="#list" id="nextStory">${nextUndecided(n) ? '看下一則新聞 →' : '回到故事牆'}</a>
         <a class="btn btn--ghost" href="zone2.html">前往第二區｜標題工廠 →</a>
       </div>
     </article>`;
+  // 回故事牆時直接停在下一則還沒判斷的新聞；都判斷完就停在頭版最後一頁
+  document.getElementById('nextStory').onclick = () => SS.set(nextUndecided(n)?.id ?? 'end');
 
   const s = await getStats(n.id);
   const total = s.share + s.skip || 1;

@@ -92,21 +92,38 @@
 
 
   /* ---------- 第二區：王國新聞牆（觀眾生成的頭條） ---------- */
-  .wall { position: absolute; left: 24px; right: 24px; top: 104px; bottom: 40px; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(2, 1fr); gap: 16px; }
-  .work { position: relative; background: #fffdf7; border: 2px solid var(--ink); display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
-  .work.is-new { animation: workIn .7s cubic-bezier(.2,1.3,.4,1); box-shadow: 5px 5px 0 var(--red); }
-  .work__img { flex: 1 1 auto; min-height: 0; display: flex; justify-content: center; align-items: flex-end; border-bottom: 2px solid var(--ink); padding: 6px 6px 0;
+  /* 左邊大卡輪流放大一則（含內文），右邊是「接下來」的小卡；所有卡片圖文比例固定 */
+  .wall { position: absolute; left: 24px; right: 24px; top: 104px; bottom: 52px; display: grid; grid-template-columns: 600px 1fr; gap: 20px; }
+  .spot { position: relative; background: #fffdf7; border: 2px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); display: grid; grid-template-rows: 300px 1fr; overflow: hidden; min-height: 0; }
+  .spot__img, .work__img { position: relative; overflow: hidden; border-bottom: 2px solid var(--ink); display: flex; justify-content: center; align-items: flex-end;
     background: repeating-linear-gradient(0deg, transparent 0 11px, rgba(27,27,27,.05) 11px 12px); }
-  .work__img img { max-height: 100%; max-width: 100%; object-fit: contain; filter: drop-shadow(3px 5px 0 rgba(27,27,27,.15)); }
-  .work__img--upload { padding: 0; align-items: stretch; background: var(--paper-2); }
-  .work__img--upload img { width: 100%; height: 100%; max-width: none; max-height: none; object-fit: cover; filter: none; }
-  .work__img--photo { align-items: center; color: var(--muted); font-weight: 700; font-size: 14px; background: var(--paper-2); }
-  .work__body { flex: none; padding: 8px 10px 10px; }
-  .work__ai { display: inline-block; background: var(--red); color: #fff; font-size: 10px; font-weight: 900; padding: 0 6px; }
-  .work__title { font-family: var(--serif); font-weight: 900; font-size: 17px; line-height: 1.32; margin: 5px 0 4px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-  .work__meta { font-size: 11px; color: var(--muted); font-weight: 700; display: flex; justify-content: space-between; }
-  .work__new { position: absolute; right: 8px; top: 8px; background: var(--yellow); font-weight: 900; font-size: 12px; padding: 1px 8px; transform: rotate(4deg); box-shadow: 2px 2px 0 var(--ink); }
-  .wall-empty { grid-column: 1 / -1; grid-row: 1 / -1; display: grid; place-items: center; text-align: center; }
+  .spot__img img, .work__img img { max-height: calc(100% - 8px); max-width: 100%; object-fit: contain; filter: drop-shadow(3px 5px 0 rgba(27,27,27,.15)); }
+  .is-photo img { width: 100%; height: 100%; max-width: none; max-height: none; object-fit: cover; filter: none; }
+  .is-empty { align-items: center; color: var(--muted); font-weight: 700; font-size: 14px; background: var(--paper-2); }
+  .spot__body { padding: 14px 20px 14px; display: flex; flex-direction: column; min-height: 0; }
+  .spot__tags { display: flex; gap: 8px; align-items: center; }
+  .spot__ai { background: var(--red); color: #fff; font-size: 12px; font-weight: 900; padding: 1px 8px; }
+  .spot__style { font-size: 12px; font-weight: 900; color: var(--navy); border: 1px solid var(--navy); padding: 0 6px; }
+  .spot__title { font-family: var(--serif); font-weight: 900; font-size: 28px; line-height: 1.3; margin: 8px 0 8px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; text-wrap: balance; }
+  .spot__copy { font-size: 15px; line-height: 1.65; margin: 0; color: #333; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+  .spot__meta { margin-top: auto; padding-top: 8px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; color: var(--muted); }
+  .spot__progress { position: absolute; left: 0; top: 0; height: 5px; background: var(--yellow); width: 0; z-index: 2; }
+  .spot__progress.run { animation: progress var(--dur, 9s) linear forwards; }
+  .spot__badge { position: absolute; left: 12px; top: 14px; z-index: 2; background: var(--ink); color: #fff; font-size: 12px; font-weight: 900; letter-spacing: .1em; padding: 3px 10px; }
+  .spot.swap .spot__img img, .spot.swap .spot__body { animation: swapIn .6s ease both; }
+  .spot.is-new { box-shadow: 6px 6px 0 var(--red); }
+  .spot.is-new .spot__badge { background: var(--red); }
+  .queue { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: auto repeat(2, 1fr); gap: 14px; min-height: 0; }
+  .queue__label { grid-column: 1 / -1; font-size: 12px; font-weight: 900; letter-spacing: .12em; border-bottom: 2px solid var(--ink); padding-bottom: 3px; display: flex; justify-content: space-between; }
+  .work { position: relative; background: #fffdf7; border: 2px solid var(--ink); display: grid; grid-template-rows: 1fr 76px; overflow: hidden; min-width: 0; min-height: 0; }
+  .work.is-new { animation: workIn .7s cubic-bezier(.2,1.3,.4,1); box-shadow: 4px 4px 0 var(--red); }
+  .work__body { padding: 6px 9px 7px; min-height: 0; }
+  .work__title { font-family: var(--serif); font-weight: 900; font-size: 14px; line-height: 1.32; margin: 0; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .work__new { position: absolute; right: 6px; top: 6px; background: var(--yellow); font-weight: 900; font-size: 11px; padding: 1px 7px; transform: rotate(4deg); box-shadow: 2px 2px 0 var(--ink); }
+  .work--ghost { border-style: dashed; border-color: #b9b2a3; background: transparent; display: grid; place-items: center; grid-template-rows: 1fr; color: #b9b2a3; font-size: 13px; font-weight: 700; }
+  @keyframes progress { to { width: 100%; } }
+  @keyframes swapIn { from { opacity: 0; transform: translateY(10px); } }
+  .wall-empty { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; }
   .wall-empty h2 { font-family: var(--serif); font-weight: 900; font-size: 48px; margin: 0 0 10px; }
   .wall-empty p { font-size: 18px; color: var(--muted); margin: 0; }
   @keyframes workIn { from { transform: scale(.7) rotate(-4deg); opacity: 0; } }
@@ -230,34 +247,68 @@
   /* ---------- 第二區：王國新聞牆 ---------- */
   const STYLE_IDS = new Set(NEWS.map(n => n.id));
   const ago = t => { if (!t) return '剛剛'; const m = Math.round((Date.now() - t) / 60000); return m < 1 ? '剛剛' : m < 60 ? `${m} 分鐘前` : `${Math.round(m / 60)} 小時前`; };
+  const SPOT_MS = 9000;   // 每則放大停留時間
+  const workKey = w => w.id || w.visitorId || w.title;
+  function artFor(w, cls) {
+    if (w.image && /^data:image\/(webp|jpeg|png);base64,/.test(w.image)) return `<div class="${cls} is-photo"><img src="${w.image}" alt=""></div>`;
+    if (w.imageType !== 'upload' && STYLE_IDS.has(w.sceneId)) return `<div class="${cls}"><img src="images/stories/${w.sceneId}.webp" alt=""></div>`;
+    return `<div class="${cls} is-empty">觀眾照片</div>`;
+  }
   function showWorks() {
     main.innerHTML = `<div class="wall" id="wall"></div>`;
+    const wall = document.getElementById('wall');
+    let works = [], idx = 0, timer = null, first = true, freshKey = null;
     const seen = new Set();
-    let first = true;
-    stopStats = watchWorks(8, (works, total) => {
-      document.getElementById('ftCenter').innerHTML = `王國新聞牆　已發布 <b>${total}</b> 則頭條`;
-      const wall = document.getElementById('wall');
+
+    function paint(swap) {
       if (!works.length) {
         wall.innerHTML = `<div class="wall-empty"><div><h2>等待第一則頭條⋯</h2><p>到第二區「標題工廠」做一則新聞，發布後就會出現在這裡</p></div></div>`;
         return;
       }
-      wall.style.gridTemplateRows = works.length <= 4 ? '1fr' : '';   // 作品少時一排就好，卡片比較大
-      wall.innerHTML = works.map(w => {
-        const key = w.id || w.visitorId || w.title;
-        const isNew = !first && !seen.has(key);
-        const img = w.image && /^data:image\/(webp|jpeg|png);base64,/.test(w.image)
-          ? `<div class="work__img work__img--upload"><img src="${w.image}" alt=""></div>`
-          : w.imageType !== 'upload' && STYLE_IDS.has(w.sceneId)
-            ? `<div class="work__img"><img src="images/stories/${w.sceneId}.webp" alt=""></div>`
-            : `<div class="work__img work__img--photo">觀眾照片</div>`;
-        return `<article class="work ${isNew ? 'is-new' : ''}">${img}${isNew ? '<span class="work__new">NEW</span>' : ''}
-          <div class="work__body"><span class="work__ai">AI 模擬新聞｜非真實報導</span>
-            <h3 class="work__title">${esc(w.title)}</h3>
-            <div class="work__meta"><span>${esc(w.style)}・${esc(w.emotion)}</span><span>${ago(w.t)}</span></div></div></article>`;
-      }).join('');
-      works.forEach(w => seen.add(w.id || w.visitorId || w.title));
+      idx %= works.length;
+      const w = works[idx];
+      const isNew = workKey(w) === freshKey;
+      const next = [];
+      for (let k = 1; k < works.length && next.length < 6; k++) next.push(works[(idx + k) % works.length]);
+      wall.innerHTML = `
+        <article class="spot ${swap ? 'swap' : ''} ${isNew ? 'is-new' : ''}" style="--dur:${SPOT_MS}ms">
+          <span class="spot__progress ${works.length > 1 ? 'run' : ''}"></span>
+          <span class="spot__badge">${isNew ? '剛剛發布' : `焦點頭條 ${idx + 1}／${works.length}`}</span>
+          ${artFor(w, 'spot__img')}
+          <div class="spot__body">
+            <div class="spot__tags"><span class="spot__ai">AI 模擬新聞｜非真實報導</span><span class="spot__style">${esc(w.style || '')}・${esc(w.emotion || '')}</span></div>
+            <h2 class="spot__title">${esc(w.title)}</h2>
+            <p class="spot__copy">${esc(w.copy || '')}</p>
+            <div class="spot__meta"><span>${esc(w.story || '')}</span><span>${ago(w.t)}</span></div>
+          </div>
+        </article>
+        <section class="queue">
+          <div class="queue__label"><span>接下來放大</span><span>共 ${works.length} 則</span></div>
+          ${next.map(n => `<article class="work">${artFor(n, 'work__img')}
+            <div class="work__body"><h3 class="work__title">${esc(n.title)}</h3></div></article>`).join('')}
+          ${Array.from({ length: Math.max(0, 6 - next.length) }, () => `<div class="work work--ghost">等待更多頭條</div>`).join('')}
+        </section>`;
+    }
+    function restart() {
+      clearInterval(timer);
+      if (works.length > 1) timer = setInterval(() => { idx = (idx + 1) % works.length; freshKey = null; paint(true); }, SPOT_MS);
+    }
+
+    const stopWatch = watchWorks(12, (list, total) => {
+      document.getElementById('ftCenter').innerHTML = `王國新聞牆　已發布 <b>${total}</b> 則頭條　每 ${SPOT_MS / 1000} 秒輪流放大`;
+      const current = works[idx] && workKey(works[idx]);
+      const added = first ? null : list.find(w => !seen.has(workKey(w)));
+      works = list;
+      list.forEach(w => seen.add(workKey(w)));
+      if (added) { idx = works.indexOf(added); freshKey = workKey(added); paint(true); restart(); }   // 有人剛發布：馬上放大
+      else {
+        const keep = works.findIndex(w => workKey(w) === current);
+        idx = keep >= 0 ? keep : 0;
+        if (first) { paint(true); restart(); } else paint(false);
+      }
       first = false;
     });
+    stopStats = () => { stopWatch?.(); clearInterval(timer); };
   }
 
   /* ---------- 其他區 ---------- */

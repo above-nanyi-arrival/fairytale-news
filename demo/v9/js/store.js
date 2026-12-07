@@ -234,7 +234,7 @@ export function watchWorks(limit, cb) {
     } else {
       const mine = getVisitor().zone2.work;
       const samples = [
-        { sceneId: 'little-red', title: '突發！森林深處驚見神秘身影，目擊者直呼：完全不敢相信！', style: '突發快訊', emotion: '震驚' },
+        { sceneId: 'little-red', title: '突發！森林深處驚見神秘身影，目擊者直呼：完全不敢相信！', copy: '昨晚有居民在森林小徑旁目擊一道紅色身影快速穿過樹林，手上似乎提著一只竹籃。目擊者表示當時天色昏暗，無法確認對方身分，相關單位已介入了解。', style: '突發快訊', emotion: '震驚' },
         { sceneId: 'cinderella', title: '獨家揭露！午夜舞會驚現神秘女子，背後藏著什麼秘密？', style: '獨家揭露', emotion: '好奇' },
         { sceneId: 'duckling', title: '驚人發現！池塘驚現身分成謎的大鳥，網友笑翻：太有梗了', style: '驚人發現', emotion: '歡樂' }
       ];

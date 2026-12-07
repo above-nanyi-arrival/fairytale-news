@@ -190,10 +190,11 @@ body.immersive .masthead { display: none; }
 .story-dots span { width: 4px; height: 4px; background: #b9b2a3; transition: height .25s, background .25s; }
 .story-dots span.on { height: 16px; background: var(--red); }
 
-.gesture-hint { position: fixed; z-index: 4; left: 50%; top: 38%; transform: translateX(-50%); width: min(320px, calc(100% - 48px));
+.gesture-hint { position: fixed; z-index: 4; left: 50%; top: 150px; transition: opacity .35s ease, transform .35s ease; transform: translateX(-50%); width: min(320px, calc(100% - 48px));
   background: var(--ink); color: #fff; font-size: .8rem; font-weight: 700; padding: 10px 14px; box-shadow: 3px 3px 0 var(--yellow);
   display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 10px; pointer-events: none; }
 .gesture-hint b { color: var(--yellow); margin: 0 2px; }
+.gesture-hint.is-out { opacity: 0; transform: translate(-50%, -8px); }
 .gesture-hint__up { width: 100%; text-align: center; border-top: 1px solid #555; padding-top: 6px; animation: hintUp 1.6s ease-in-out infinite; }
 @keyframes hintUp { 50% { transform: translateY(-4px); } }
 
