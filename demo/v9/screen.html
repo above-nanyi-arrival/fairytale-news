@@ -148,7 +148,7 @@
   <main id="main"></main>
   <footer class="ft">
     <span>童話王國新聞社｜特別號 001<span id="demoTag" hidden>　・本機模式：模擬人流</span></span>
-    <span id="ftCenter">熱度＝瀏覽＋轉傳×2　重新排序 <b id="reorders">0</b> 次</span>
+    <span id="ftCenter"></span>
     <span class="live">LIVE FROM THE KINGDOM</span>
   </footer>
 </div>
@@ -214,7 +214,7 @@
     const order = NEWS.map(n => n.id).sort((a, b) => heat(b) - heat(a) || NEWS.find(n => n.id === a).no - NEWS.find(n => n.id === b).no);
     if (lastOrder.length && order.join() !== lastOrder.join()) {
       reorders += 1;
-      document.getElementById('reorders').textContent = reorders;
+      const r = document.getElementById('reorders'); if (r) r.textContent = reorders;
     }
     order.forEach((id, rank) => {
       const el = cards[id], slot = SLOTS[rank], s = stats[id] || {};
@@ -237,17 +237,19 @@
 
   function showBoard() {
     buildBoard();
-    stopStats = watchZone1Stats(NEWS.map(n => n.id), (stats, { participants }) => {
-      place(stats);
-      const p = document.getElementById('people');
-      if (p.textContent !== String(participants)) { p.textContent = participants; p.classList.remove('bump'); void p.offsetWidth; p.classList.add('bump'); }
-    });
+    stopStats = watchZone1Stats(NEWS.map(n => n.id), stats => place(stats));
   }
+
+  // 右上角參與人數：不管切到哪一區都持續更新
+  watchZone1Stats([], (_, { participants }) => {
+    const p = document.getElementById('people');
+    if (p.textContent !== String(participants)) { p.textContent = participants; p.classList.remove('bump'); void p.offsetWidth; p.classList.add('bump'); }
+  });
 
   /* ---------- 第二區：王國新聞牆 ---------- */
   const STYLE_IDS = new Set(NEWS.map(n => n.id));
   const ago = t => { if (!t) return '剛剛'; const m = Math.round((Date.now() - t) / 60000); return m < 1 ? '剛剛' : m < 60 ? `${m} 分鐘前` : `${Math.round(m / 60)} 小時前`; };
-  const SPOT_MS = 15000;   // 每則放大停留時間
+  const SPOT_MS = 9000;   // 每則放大停留時間
   const workKey = w => w.id || w.visitorId || w.title;
   function artFor(w, cls) {
     if (w.image && /^data:image\/(webp|jpeg|png);base64,/.test(w.image)) return `<div class="${cls} is-photo"><img src="${w.image}" alt=""></div>`;
@@ -295,7 +297,6 @@
     }
 
     const stopWatch = watchWorks(12, (list, total) => {
-      document.getElementById('ftCenter').innerHTML = `王國新聞牆　已發布 <b>${total}</b> 則頭條`;
       const current = works[idx] && workKey(works[idx]);
       const added = first ? null : list.find(w => !seen.has(workKey(w)));
       works = list;
@@ -329,7 +330,6 @@
     const hot = document.getElementById('hotLabel');
     hot.hidden = z > 2;
     hot.textContent = z === 1 ? '即時熱門童話 TOP 12' : '王國新聞牆 LIVE';
-    document.getElementById('ftCenter').innerHTML = z === 1 ? '熱度＝瀏覽＋轉傳×2　重新排序 <b id="reorders">0</b> 次' : '';
     reorders = 0;
     z === 1 ? showBoard() : z === 2 ? showWorks() : showPanel(z);
   }
