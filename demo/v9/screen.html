@@ -247,7 +247,7 @@
   /* ---------- 第二區：王國新聞牆 ---------- */
   const STYLE_IDS = new Set(NEWS.map(n => n.id));
   const ago = t => { if (!t) return '剛剛'; const m = Math.round((Date.now() - t) / 60000); return m < 1 ? '剛剛' : m < 60 ? `${m} 分鐘前` : `${Math.round(m / 60)} 小時前`; };
-  const SPOT_MS = 9000;   // 每則放大停留時間
+  const SPOT_MS = 15000;   // 每則放大停留時間
   const workKey = w => w.id || w.visitorId || w.title;
   function artFor(w, cls) {
     if (w.image && /^data:image\/(webp|jpeg|png);base64,/.test(w.image)) return `<div class="${cls} is-photo"><img src="${w.image}" alt=""></div>`;
@@ -295,7 +295,7 @@
     }
 
     const stopWatch = watchWorks(12, (list, total) => {
-      document.getElementById('ftCenter').innerHTML = `王國新聞牆　已發布 <b>${total}</b> 則頭條　每 ${SPOT_MS / 1000} 秒輪流放大`;
+      document.getElementById('ftCenter').innerHTML = `王國新聞牆　已發布 <b>${total}</b> 則頭條`;
       const current = works[idx] && workKey(works[idx]);
       const added = first ? null : list.find(w => !seen.has(workKey(w)));
       works = list;
