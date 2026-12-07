@@ -87,12 +87,12 @@
 .original { background: var(--navy); color: #fff; padding: 16px; margin: 12px 0 16px; box-shadow: var(--shadow); }
 .original h3 { font-family: var(--serif); font-weight: 900; color: var(--yellow); margin: 0 0 6px; font-size: 1.15rem; }
 .original p { margin: 0; font-size: .9rem; }
-.analysis { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.analysis__card { border: 1.5px solid var(--ink); background: #fff; padding: 10px; min-width: 0; }
-.analysis__card:nth-child(2) { background: var(--paper-2); transform: rotate(1.5deg); }
+.analysis { display: grid; grid-template-columns: 1fr; gap: 12px; }
+.analysis__card { border: 1.5px solid var(--ink); background: #fff; padding: 12px 14px; min-width: 0; }
+.analysis__card:nth-child(2) { background: var(--paper-2); }
 .analysis__card b { font-family: var(--serif); font-size: 1.6rem; display: block; line-height: 1; }
-.analysis__card h4 { margin: 4px 0; font-size: .85rem; }
-.analysis__card p { margin: 0; font-size: .78rem; color: var(--muted); }
+.analysis__card h4 { margin: 4px 0 6px; font-size: .98rem; }
+.analysis__card p { margin: 0; font-size: .88rem; line-height: 1.65; color: #444; }
 .takeaway { font-family: var(--serif); font-weight: 900; font-size: 1.3rem; line-height: 1.4; margin: 22px 0; text-wrap: balance; }
 
 .block-title { font-size: .9rem; margin: 0 0 10px; }

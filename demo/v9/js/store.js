@@ -20,6 +20,17 @@ const LS = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* ignore */ } }
 };
 
+// 測試用：任何頁面網址加 ?reset，就清掉這支手機上的觀眾資料（查核員編號、判斷紀錄、生成次數、作品、第三區按讚…）
+// 清完自動重新整理成一位全新的觀眾。資料庫裡已經寫進去的數據不會被刪。
+if (new URLSearchParams(location.search).has('reset')) {
+  try {
+    Object.keys(localStorage).filter(k => k.startsWith('fk_')).forEach(k => localStorage.removeItem(k));
+    sessionStorage.clear();
+  } catch { /* ignore */ }
+  location.replace(location.pathname + location.hash);
+  throw new Error('reset');   // 停止這次載入，等重新整理
+}
+
 /* ---------- Firebase（只有設定好才載入） ---------- */
 let fbPromise = null;
 function firebase() {
