@@ -36,7 +36,7 @@
   .card.up { animation: flashUp 1.2s ease; }
   .card__art { position: absolute; right: -4px; bottom: -4px; height: 92%; max-width: 62%; object-fit: contain; object-position: bottom right; pointer-events: none; }
   .card__rank { position: absolute; left: 0; top: 0; background: var(--red); color: #fff; font-family: var(--serif); font-weight: 900; padding: 2px 8px; z-index: 1; }
-  .card__story { position: absolute; z-index: 1; font-weight: 900; }
+  .card__story { position: absolute; z-index: 1; font-weight: 700; color: var(--muted); letter-spacing: .04em; }
   .card__head { position: absolute; z-index: 1; font-family: var(--serif); font-weight: 900; line-height: 1.2; margin: 0; }
   .card__head, .card__lead { text-shadow: 0 0 6px #fffdf7, 0 0 3px #fffdf7; }
   .card__kicker, .card__lead { position: absolute; z-index: 1; display: none; }
@@ -47,15 +47,16 @@
 
   /* 小卡（04–12） */
   .card[data-size="s"] .card__rank { font-size: 18px; }
-  .card[data-size="s"] .card__story { left: 46px; top: 4px; font-size: 13px; }
-  .card[data-size="s"] .card__head { display: none; }
+  .card[data-size="s"] .card__story { left: 44px; top: 6px; font-size: 11px; }
+  .card[data-size="s"] .card__head { left: 10px; top: 42px; width: 62%; font-size: 13.5px; line-height: 1.25;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .card[data-size="s"] .card__stats { font-size: 11px; }
   .card[data-size="s"] .card__stats b { font-size: 15px; }
-  .card[data-size="s"] .card__art { max-width: 58%; height: 86%; }
+  .card[data-size="s"] .card__art { max-width: 46%; height: 80%; opacity: .95; }
 
   /* 中卡（02–03） */
   .card[data-size="m"] .card__rank { font-size: 22px; }
-  .card[data-size="m"] .card__story { left: 52px; top: 6px; font-size: 14px; }
+  .card[data-size="m"] .card__story { left: 52px; top: 9px; font-size: 12px; }
   .card[data-size="m"] .card__head { left: 12px; top: 48px; width: 48%; font-size: 20px; }
   .card[data-size="m"] .card__art { max-width: 50%; height: 84%; }
   .card[data-size="m"] .card__stats { font-size: 12px; }
@@ -66,7 +67,7 @@
   .card[data-size="l"] .card__rank { left: 18px; top: 20px; font-size: 26px; padding: 8px 14px; transform: rotate(-3deg); box-shadow: var(--shadow); }
   .card[data-size="l"] .card__rank::before { content: "TOP "; font-size: 18px; }
   .card[data-size="l"] .card__kicker { display: block; left: 130px; top: 22px; font-size: 11px; font-weight: 900; letter-spacing: .12em; color: var(--red); }
-  .card[data-size="l"] .card__story { left: 130px; top: 40px; font-size: 22px; font-family: var(--serif); }
+  .card[data-size="l"] .card__story { left: 130px; top: 42px; font-size: 15px; }
   .card[data-size="l"] .card__head { left: 22px; top: 110px; width: 74%; font-size: 44px; text-wrap: balance; }
   .card[data-size="l"] .card__lead { display: block; left: 22px; top: 232px; width: 60%; font-size: 15px; font-weight: 700; padding-bottom: 4px; border-bottom: 4px solid var(--yellow); }
   .card[data-size="l"] .card__art { height: 58%; max-width: 66%; }
@@ -148,7 +149,7 @@
 
   /* 12 個名次的位置（1280×720 座標）：TOP 01 大卡、02–03 中卡、04–12 小卡 */
   const SLOTS = (() => {
-    const s = [{ x: 24, y: 104, w: 560, h: 572, size: 'l' }];
+    const s = [{ x: 24, y: 104, w: 560, h: 560, size: 'l' }];
     s.push({ x: 600, y: 104, w: 322, h: 200, size: 'm' }, { x: 934, y: 104, w: 322, h: 200, size: 'm' });
     for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++)
       s.push({ x: 600 + c * 223, y: 316 + r * 122, w: 210, h: 110, size: 's' });
