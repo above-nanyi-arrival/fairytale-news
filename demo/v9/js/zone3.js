@@ -91,6 +91,7 @@ function quizView(p) {
     <p class="qlabel">${esc(p.story)}</p>
     <p class="focus">查核重點｜${esc(q.focus)}</p>
     <p class="question">${esc(q.prompt)}</p>
+    ${q.photo ? `<figure class="photo photo--quiz ${p.image.includes('-pair') ? 'photo--pair' : ''}"><img src="${p.image}" alt="${esc(p.story)}貼文流傳的圖片"><figcaption>貼文流傳的圖片${p.image.includes('-pair') ? '（左：廣角・右：特寫）' : ''}</figcaption></figure>` : ''}
     ${q.clues.length ? `<aside class="box box--clue"><strong>比對資料｜文字摘錄</strong>${q.clues.map(s => `<p>${esc(s)}</p>`).join('')}</aside>` : ''}
     <div class="choices">${q.options.map((s, i) => `<button type="button" class="b choice ${cls(i)}" data-action="answer" data-option="${i}" ${done ? 'disabled' : ''}>${esc(s)}</button>`).join('')}</div>
     ${done ? `<aside class="box feedback" role="status">${retry ? '<strong class="hint-label">新聞台的小提示</strong>' : ''}<h2>${title}</h2><p>${esc(text)}</p>
