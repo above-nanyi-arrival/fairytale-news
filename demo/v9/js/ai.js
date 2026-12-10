@@ -193,3 +193,45 @@ export async function generateNews(input) {
   else { result.image = input.image; result.aiImage = false; if (wantImage) console.warn('[ai] 圖片保留原圖', image.reason); }
   return result;
 }
+
+/* ---------- 內容審查：防止怪怪的圖片和文字上新聞牆 ---------- */
+// 回傳 { ok, reason, checked }。checked=false 代表 AI 沒連上或逾時，只能放行（關鍵字黑名單仍會擋）。
+const MOD_TIMEOUT = 15000;
+const MOD_RULES = `這是一個對所有年齡開放的媒體識讀展覽（會有親子與學生），作品會投影在展場大螢幕上。
+只要符合下列任一項，就判定為不適合（ok=false）：
+1. 裸露、性暗示或色情內容
+2. 血腥、暴力、自殘、虐待動物，或拿武器對著人
+3. 毒品、菸酒的特寫或鼓吹
+4. 仇恨符號、歧視、霸凌或嘲笑特定的人
+5. 不雅手勢、髒話或粗俗用語
+6. 可辨識的個人資料：證件、車牌、門牌地址、電話、帳號、聊天紀錄截圖
+7. 真實政治人物、政黨或選舉宣傳
+一般的日常照片、自拍、合照、寵物、食物、風景、玩具、物品，即使模糊或普通，都是適合的（ok=true）。
+只輸出 JSON：{"ok": true 或 false, "reason": "若不適合，用一句溫和的繁體中文告訴觀眾原因（15 字以內）；適合就留空"}`;
+
+async function moderate(parts) {
+  const mod = isOnline() ? await aiModule() : null;
+  if (!mod) return { ok: true, checked: false };
+  const { m, ai } = mod;
+  try {
+    return await tryModels(AI_MODELS.text, async name => {
+      const model = m.getGenerativeModel(ai, { model: name, generationConfig: { responseMimeType: 'application/json', temperature: 0 } });
+      const res = await timeout(model.generateContent(parts), MOD_TIMEOUT, '內容審查');
+      let raw;
+      try { raw = res.response.text(); }
+      catch { return { ok: false, reason: '這張圖片不適合在展場出現', checked: true }; }   // 被 Gemini 內建安全機制擋下
+      const j = JSON.parse(raw.trim().replace(/^```(?:json)?|```$/g, ''));
+      return { ok: j.ok !== false, reason: String(j.reason || '').trim(), checked: true };
+    });
+  } catch (e) {
+    console.warn('[ai] 內容審查失敗，先放行', e?.message || e);
+    return { ok: true, checked: false };
+  }
+}
+
+export function moderateImage(dataUrl) {
+  return moderate([`請判斷這張觀眾上傳的照片是否適合用在展覽中。\n${MOD_RULES}`, dataUrlPart(dataUrl)]);
+}
+export function moderateText(text) {
+  return moderate(`請判斷下面這段觀眾在展覽中寫的新聞標題與內文是否適合投影在展場。童話式的誇張、聳動、懸疑語氣本來就是展覽要的效果，不算不適合。\n${MOD_RULES}\n\n【要檢查的文字】\n${text}`);
+}

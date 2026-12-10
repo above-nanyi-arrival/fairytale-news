@@ -32,6 +32,16 @@
   .links { display: grid; gap: 8px; margin-top: 28px; }
   .links a { color: var(--navy); font-weight: 700; }
   .uid { font-family: ui-monospace, Menlo, monospace; font-size: .75rem; word-break: break-all; background: var(--paper-2); padding: 8px; }
+  .wallmgr { margin-top: 28px; border-top: 3px solid var(--ink); padding-top: 12px; }
+  .wallmgr h2 { font-family: var(--serif); font-size: 1.2rem; margin: 0 0 4px; }
+  .wallmgr h2 small { font-family: var(--sans); font-size: .75rem; color: var(--muted); margin-left: 6px; }
+  .wallmgr__list { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 8px; }
+  .wallmgr__list li { display: grid; grid-template-columns: 72px 1fr auto; gap: 10px; align-items: center; border: 1.5px solid var(--ink); background: #fffdf7; padding: 6px; }
+  .wallmgr__list li.is-hidden { opacity: .5; background: repeating-linear-gradient(45deg, #fffdf7 0 8px, #f0ebe0 8px 16px); }
+  .wallmgr__list img, .wallmgr__list li > span { width: 72px; height: 36px; object-fit: cover; background: var(--paper-2); }
+  .wallmgr__list b { display: block; font-size: .82rem; line-height: 1.35; }
+  .wallmgr__list small { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; font-size: .7rem; color: var(--muted); }
+  .wallmgr__list .btn { margin: 0; padding: 6px 12px; font-size: .78rem; min-height: 0; }
 </style>
 </head>
 <body>
@@ -60,6 +70,12 @@
     <button class="btn" id="next" style="margin-top:0">下一區 →</button>
   </div>
 
+  <section class="wallmgr">
+    <h2>新聞牆管理 <small id="wallCount"></small></h2>
+    <p class="note">看到不適合的作品，按「隱藏」就會立刻從大螢幕拿掉；按「恢復」可以放回去。</p>
+    <ol class="wallmgr__list" id="wallList"><li class="note">讀取中…</li></ol>
+  </section>
+
   <div class="links">
     <a href="screen.html" target="_blank" rel="noopener">開啟舞台大螢幕頁 ↗</a>
     <a href="index.html" target="_blank" rel="noopener">開啟觀眾入口頁 ↗</a>
@@ -72,7 +88,24 @@
 </main>
 
 <script type="module">
-  import { watchLive, setLive, isOnline, getAuthUid } from './js/store.js';
+  import { watchLive, setLive, isOnline, getAuthUid, watchWorks, setWorkHidden } from './js/store.js';
+  const escH = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  watchWorks(100, (list) => {
+    const shown = list.filter(w => !w.hidden).length;
+    document.getElementById('wallCount').textContent = `顯示中 ${shown}・隱藏 ${list.length - shown}`;
+    document.getElementById('wallList').innerHTML = list.length ? list.map(w => {
+      const img = w.image ? `<img src="${w.image}" alt="">` : w.sceneId ? `<img src="images/stories/${escH(w.sceneId)}.webp" alt="">` : '<span></span>';
+      return `<li class="${w.hidden ? 'is-hidden' : ''}">${img}<div><b>${escH(w.title)}</b><small>${escH(w.copy || '')}</small></div>
+        <button class="btn ${w.hidden ? '' : 'btn--ghost'}" data-id="${escH(w.id)}" data-hide="${!w.hidden}">${w.hidden ? '恢復' : '隱藏'}</button></li>`;
+    }).join('') : '<li class="note">新聞牆目前沒有作品。</li>';
+  }, { includeHidden: true });
+  document.getElementById('wallList').onclick = async e => {
+    const b = e.target.closest('button[data-id]');
+    if (!b) return;
+    b.disabled = true;
+    const ok = await setWorkHidden(b.dataset.id, b.dataset.hide === 'true').catch(() => false);
+    if (!ok) { b.disabled = false; b.textContent = '失敗，再試一次'; }
+  };
   let live = { enabled: false, zone: 1 };
   const sw = document.getElementById('switch');
   const zoneBtns = document.querySelectorAll('.zone-btn');

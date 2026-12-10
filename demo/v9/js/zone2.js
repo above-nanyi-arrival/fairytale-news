@@ -1,7 +1,14 @@
 // 第二區｜標題工廠（照流程圖 A03 的六個步驟）
 // STEP 1 開始 → 2 選圖 → 3 風格與情緒 → 4 等待生成 → 5 預覽、修改或發布 → 6 發布成功
 import { getVisitor, applyMode, useGeneration, generationsLeft, publishWork, logGeneration } from './store.js';
-import { generateNews } from './ai.js';
+import { generateNews, moderateImage, moderateText } from './ai.js';
+import { openCropper } from './cropper.js';
+import { checkText, BLOCK_MESSAGE } from './moderation.js';
+
+// 小提示框（審查沒過時用）
+function warn(el, msg) {
+  el.innerHTML = msg ? `<p class="mod-warn" role="alert">${esc(msg)}</p>` : '';
+}
 
 const app = document.getElementById('app');
 const stepper = document.getElementById('stepper');
@@ -113,11 +120,22 @@ function renderPick() {
     const file = document.getElementById('file'), btn = document.getElementById('uploadBtn');
     consent.onchange = () => { file.disabled = !consent.checked; btn.classList.toggle('is-disabled', !consent.checked); };
     file.onchange = async () => {
-      const f = file.files[0]; if (!f) return;
-      const image = await shrink(f);
+      const f = file.files[0]; file.value = ''; if (!f) return;
+      const preview = document.getElementById('uploadPreview');
+      let image;
+      try { image = await openCropper(f); } catch { warn(preview, '讀不到這張圖片，換一張試試看。'); return; }
+      if (!image) return;                       // 按了取消
+      preview.innerHTML = `<div class="art art--photo is-checking"><img src="${image}" alt=""><span class="art__badge">總編輯檢查照片中…</span></div>`;
+      next.disabled = true;
+      const mod = await moderateImage(image);
+      if (!mod.ok) {
+        warn(preview, `${mod.reason || '這張照片不適合在展場出現'}，換一張照片吧！`);
+        if (state.imageType === 'upload') Object.assign(state, { image: null, imageType: null });
+        return;
+      }
       Object.assign(state, { scene: null, image, imageType: 'upload' });
       app.querySelectorAll('.gallery__item').forEach(x => x.setAttribute('aria-checked', 'false'));
-      document.getElementById('uploadPreview').innerHTML = artHTML(state);
+      preview.innerHTML = artHTML(state);
       btn.lastChild.textContent = ' 換一張照片';
       next.disabled = false;
     };
@@ -170,6 +188,7 @@ function renderStyle() {
         <button class="btn btn--ghost" id="back">← 上一步</button>
         <button class="btn" id="next">生成新聞 →</button>
       </div>
+      <div id="styleWarn"></div>
       <p class="note gen-left">剩餘生成次數：${generationsLeft(OPT.maxGenerations)} / ${OPT.maxGenerations}</p>
     </section>`;
 
@@ -195,7 +214,11 @@ function renderStyle() {
   app.querySelectorAll('.custom-input').forEach(i => i.oninput = sync);
   sync();
   document.getElementById('back').onclick = renderPick;
-  next.onclick = runGenerate;
+  next.onclick = () => {
+    const c = checkText(state.style?.custom ? state.style.label : '', state.emotion?.custom ? state.emotion.label : '');
+    if (!c.ok) { warn(document.getElementById('styleWarn'), BLOCK_MESSAGE); return; }
+    runGenerate();
+  };
 }
 
 /* ---------- STEP 4：等待生成 ---------- */
@@ -255,14 +278,17 @@ function renderPreview(editing = false) {
              <button class="btn btn--ghost" id="regen" ${left ? '' : 'disabled'}>重新生成（剩 ${left} 次）</button>
              <button class="btn btn--ghost" id="back">返回調整風格</button>`}
       </div>
+      <div id="pubWarn"></div>
       ${editing ? '' : `<button class="btn btn--publish" id="publish">送出發布</button>
       <p class="note">發布後會出現在王國新聞牆，所有人都看得到。</p>`}
     </section>`;
 
   if (editing) {
     document.getElementById('saveEdit').onclick = () => {
-      state.result.title = document.getElementById('editTitle').value.trim() || state.result.title;
-      state.result.copy = document.getElementById('editCopy').value.trim() || state.result.copy;
+      const title = document.getElementById('editTitle').value.trim() || state.result.title;
+      const copy = document.getElementById('editCopy').value.trim() || state.result.copy;
+      if (!checkText(title, copy).ok) { warn(document.getElementById('pubWarn'), BLOCK_MESSAGE); return; }
+      Object.assign(state.result, { title, copy });
       renderPreview();
     };
     return;
@@ -271,7 +297,18 @@ function renderPreview(editing = false) {
   document.getElementById('regen').onclick = runGenerate;
   document.getElementById('back').onclick = renderStyle;
   document.getElementById('publish').onclick = async e => {
-    e.target.disabled = true; e.target.textContent = '發布中…';
+    const btn = e.target, box = document.getElementById('pubWarn');
+    btn.disabled = true; btn.textContent = '總編輯審稿中…';
+    // 發布前最後把關：黑名單＋AI 審稿
+    const { title, copy } = state.result;
+    const kw = checkText(title, copy);
+    const mod = kw.ok ? await moderateText(`標題：${title}\n內文：${copy}`) : { ok: false };
+    if (!mod.ok) {
+      warn(box, kw.ok ? `${mod.reason || '內容不適合在展場出現'}，按「修改文字」調整一下再發布吧！` : BLOCK_MESSAGE);
+      btn.disabled = false; btn.textContent = '送出發布';
+      return;
+    }
+    btn.textContent = '發布中…';
     const work = await publishWork({
       story: state.scene?.story ?? '觀眾照片', imageType: state.imageType, image: state.result.image ?? state.image,
       sceneId: state.scene?.id ?? null, style: state.style.label, emotion: state.emotion.label,

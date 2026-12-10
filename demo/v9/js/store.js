@@ -244,13 +244,15 @@ export async function logGeneration(rec) {
 /* ---------- 第二區：大螢幕的頭條牆 ---------- */
 // 持續收到最新發布的作品（新的在前）。cb(works, total)。回傳取消監聽的函式。
 // 目前還沒有審核頁，所以先顯示全部作品；審核做好後改成只顯示 status === 'approved'。
-export function watchWorks(limit, cb) {
+// includeHidden：遙控器的「新聞牆管理」要看到被隱藏的作品，大螢幕不用
+export function watchWorks(limit, cb, { includeHidden = false } = {}) {
   let stop = () => {};
   firebase().then(fb => {
     if (fb) {
       const { fs, db } = fb;
       stop = fs.onSnapshot(fs.collection(db, 'works'), snap => {
         const all = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+          .filter(w => includeHidden || !w.hidden)
           .map(w => ({ ...w, t: w.publishedAt?.toMillis?.() ?? 0 }))
           .sort((a, b) => b.t - a.t);
         cb(all.slice(0, limit), all.length);
@@ -267,6 +269,14 @@ export function watchWorks(limit, cb) {
     }
   });
   return () => stop();
+}
+
+// 工作人員隱藏／恢復某則作品（遙控器頁使用）
+export async function setWorkHidden(id, hidden) {
+  const fb = await firebase();
+  if (!fb) return false;
+  await fb.fs.setDoc(fb.fs.doc(fb.db, 'works', id), { hidden }, { merge: true });
+  return true;
 }
 
 /* ---------- 第一區：全場數據 ---------- */
