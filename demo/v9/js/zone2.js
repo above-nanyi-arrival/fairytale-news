@@ -284,11 +284,21 @@ function renderPreview(editing = false) {
     </section>`;
 
   if (editing) {
-    document.getElementById('saveEdit').onclick = () => {
+    // 有改文字才需要審稿：改完按「完成修改」時審，發布時就不用再等
+    document.getElementById('saveEdit').onclick = async e => {
+      const btn = e.target, box = document.getElementById('pubWarn');
       const title = document.getElementById('editTitle').value.trim() || state.result.title;
       const copy = document.getElementById('editCopy').value.trim() || state.result.copy;
-      if (!checkText(title, copy).ok) { warn(document.getElementById('pubWarn'), BLOCK_MESSAGE); return; }
-      Object.assign(state.result, { title, copy });
+      if (title === state.result.title && copy === state.result.copy) { renderPreview(); return; }
+      if (!checkText(title, copy).ok) { warn(box, BLOCK_MESSAGE); return; }
+      btn.disabled = true; btn.textContent = '總編輯審稿中…';
+      const mod = await moderateText(`標題：${title}\n內文：${copy}`);
+      if (!mod.ok) {
+        warn(box, `${mod.reason || '內容不適合在展場出現'}，再調整一下吧！`);
+        btn.disabled = false; btn.textContent = '完成修改';
+        return;
+      }
+      Object.assign(state.result, { title, copy, edited: true });
       renderPreview();
     };
     return;
@@ -298,17 +308,10 @@ function renderPreview(editing = false) {
   document.getElementById('back').onclick = renderStyle;
   document.getElementById('publish').onclick = async e => {
     const btn = e.target, box = document.getElementById('pubWarn');
-    btn.disabled = true; btn.textContent = '總編輯審稿中…';
-    // 發布前最後把關：黑名單＋AI 審稿
+    // AI 寫的文字直接發布；觀眾改過的文字已在「完成修改」時審過。這裡只再過一次黑名單（瞬間完成）
     const { title, copy } = state.result;
-    const kw = checkText(title, copy);
-    const mod = kw.ok ? await moderateText(`標題：${title}\n內文：${copy}`) : { ok: false };
-    if (!mod.ok) {
-      warn(box, kw.ok ? `${mod.reason || '內容不適合在展場出現'}，按「修改文字」調整一下再發布吧！` : BLOCK_MESSAGE);
-      btn.disabled = false; btn.textContent = '送出發布';
-      return;
-    }
-    btn.textContent = '發布中…';
+    if (!checkText(title, copy).ok) { warn(box, BLOCK_MESSAGE); return; }
+    btn.disabled = true; btn.textContent = '發布中…';
     const work = await publishWork({
       story: state.scene?.story ?? '觀眾照片', imageType: state.imageType, image: state.result.image ?? state.image,
       sceneId: state.scene?.id ?? null, style: state.style.label, emotion: state.emotion.label,
