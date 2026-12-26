@@ -42,6 +42,8 @@ const FORTUNES = [
 ];
 
 let NEWS = [], Z3 = null;
+// 第一區的紀錄是 { choice: 'share'|'skip', at, ... }（舊資料可能直接是字串）
+const choiceOf = c => (typeof c === 'string' ? c : c?.choice) || null;
 const v = getVisitor();
 const z3 = getZone3Local();
 const z4 = load();
@@ -58,7 +60,7 @@ function stampsHTML(done) {
 }
 
 function leadHTML(done, count) {
-  const shared = Object.values(v.zone1.choices || {}).filter(c => c === 'share').length;
+  const shared = Object.values(v.zone1.choices || {}).filter(c => choiceOf(c) === 'share').length;
   const decided = Object.keys(v.zone1.choices || {}).length;
   const best = (z3.results || []).reduce((m, r) => Math.max(m, r.score), -1);
   const facts = [];
@@ -83,7 +85,7 @@ function zone1HTML() {
   const choices = v.zone1.choices || {};
   const decided = NEWS.filter(n => choices[n.id]);
   if (!decided.length) return emptyHTML('社會版', 'SOCIETY', '童話新聞牆', '還沒判斷過任何新聞', 'zone1.html');
-  const shared = decided.filter(n => choices[n.id] === 'share');
+  const shared = decided.filter(n => choiceOf(choices[n.id]) === 'share');
   const rate = shared.length / decided.length;
   const type = TYPES.find(t => rate <= t.max);
   return `
@@ -106,7 +108,7 @@ function zone1HTML() {
       <p class="body">記者調查發現，這 12 則童話新聞每一則都藏著聳動或誤導的寫法。以下是查核員的判斷紀錄，右側數字為全場轉傳率：</p>
       <div class="table-label"><span>新聞判斷紀錄</span><span>全場轉傳率</span></div>
       <ol class="picks">${NEWS.map(n => {
-        const c = choices[n.id];
+        const c = choiceOf(choices[n.id]);
         return `<li class="${c ? 'is-' + c : 'is-none'}"><a href="zone1.html#${n.id}">
           <span class="picks__mark">${c === 'share' ? '轉' : c === 'skip' ? '不' : '—'}</span>
           <span class="picks__story">${esc(n.story)}</span>
@@ -236,7 +238,7 @@ function render() {
       ${stepsHTML()}
       ${backPageHTML()}
       <footer class="colophon">
-        <p>新聞看起來越聳動，越值得停下來想一想。謝謝你來童話王國當一天查核員！</p>
+        <p>新聞看起來越聳動，越值得停下來想一想。<br>謝謝你來童話王國當一天查核員！</p>
         <p class="colophon__fine">本報所有新聞皆為「童話王國新聞台」展覽模擬內容・想留下這份特刊，可以截圖帶回家</p>
         <a class="btn btn--ghost" href="index.html">回到入口</a>
       </footer>
@@ -244,6 +246,15 @@ function render() {
   bindGame();
   bindFortune();
   watchCrowd();
+  // 聳動配方：捲到畫面上時才「蓋」上去
+  const recipe = app.querySelector('.recipe');
+  if (recipe) {
+    if (!('IntersectionObserver' in window)) recipe.classList.add('is-in');
+    else {
+      const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { recipe.classList.add('is-in'); io.disconnect(); } }), { threshold: 0.6 });
+      io.observe(recipe);
+    }
+  }
 }
 
 /* ---------- 全場轉傳率 ---------- */

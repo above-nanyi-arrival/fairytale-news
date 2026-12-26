@@ -245,3 +245,29 @@ figcaption { font-size: .64rem; color: var(--ink); font-style: italic; margin-to
 .picks__mark { width: 16px; height: 16px; font-size: 10px; }
 .picks__story { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .picks__crowd { font-size: 10.5px; }
+
+/* ---- 調整 2 ---- */
+/* 體質章和說明：跟右邊的轉傳率上下置中 */
+.cols:not(.cols--people) { align-items: center; }
+.type { align-content: center; align-self: center; }
+/* 圖例和判斷標記的字置中 */
+.picks__mark, .lg { line-height: 1; padding: 0; text-align: center; }
+.lg { width: 16px; height: 16px; font-size: 10px; vertical-align: middle; }
+.legend { gap: 4px; line-height: 16px; }
+/* 角色圖去背：不要底色和框 */
+.award img { background: transparent; border: 0; filter: drop-shadow(3px 4px 0 rgba(27, 27, 27, .15)); }
+/* 聳動配方：斜斜的標籤，捲到時像蓋章一樣落下 */
+.recipe__mix b { display: inline-block; transform: rotate(-4deg) skewX(-8deg); box-shadow: 3px 3px 0 var(--ink); border: 1.5px solid var(--ink); padding: 2px 10px; }
+.recipe__mix b:last-child { transform: rotate(3deg) skewX(-8deg); }
+.recipe__mix span { display: inline-block; font-size: 1.4em; }
+.recipe .recipe__mix b, .recipe .recipe__mix span { opacity: 0; }
+.recipe.is-in .recipe__mix b:first-child { animation: dropL .55s cubic-bezier(.2, 1.5, .4, 1) both; }
+.recipe.is-in .recipe__mix span { animation: plusSpin .5s ease both .3s; }
+.recipe.is-in .recipe__mix b:last-child { animation: dropR .55s cubic-bezier(.2, 1.5, .4, 1) both .5s; }
+@keyframes dropL { from { opacity: 0; transform: translateY(-24px) rotate(-18deg) skewX(-8deg) scale(1.3); } to { opacity: 1; transform: rotate(-4deg) skewX(-8deg); } }
+@keyframes dropR { from { opacity: 0; transform: translateY(-24px) rotate(16deg) skewX(-8deg) scale(1.3); } to { opacity: 1; transform: rotate(3deg) skewX(-8deg); } }
+@keyframes plusSpin { from { opacity: 0; transform: rotate(-180deg) scale(.3); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .recipe .recipe__mix b, .recipe .recipe__mix span { opacity: 1; animation: none !important; }
+}
+.recipe__mix { padding: 4px 6px; }
